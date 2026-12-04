@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import { Page } from '../components/ui'
+import Tilt from '../components/Tilt'
 import { useAuth } from '../lib/auth'
 
 const Building = () => (
@@ -31,18 +32,18 @@ export default function Start() {
         <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>Hi {user.name.split(' ')[0]}, where will the solution be installed?</motion.h1>
         <p className="muted">Choose the location type to start building a cloud access control solution.</p>
         <div className="choices">
-          <motion.button className="choice" onClick={() => go('single')} whileHover={{ y: -8, scale: 1.02 }} whileTap={{ scale: .98 }} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .1 }}>
+          <Tilt className="choice" onClick={() => go('single')} whileHover={{ scale: 1.03 }} whileTap={{ scale: .97 }} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .1 }}>
             <Building />
             <h2>Single Facility</h2>
             <div className="muted">One premises - one office, factory, school or site.</div>
             <div className="go">{'→'}</div>
-          </motion.button>
-          <motion.button className="choice" onClick={() => go('multi')} whileHover={{ y: -8, scale: 1.02 }} whileTap={{ scale: .98 }} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .25 }}>
+          </Tilt>
+          <Tilt className="choice" onClick={() => go('multi')} whileHover={{ scale: 1.03 }} whileTap={{ scale: .97 }} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .25 }}>
             <Campus />
             <h2>Multi-Facility</h2>
             <div className="muted">Several premises managed from one cloud account, each with its own setup.</div>
             <div className="go">{'→'}</div>
-          </motion.button>
+          </Tilt>
         </div>
       </div>
     </Page>

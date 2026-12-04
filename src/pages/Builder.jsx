@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Page, AnimatedNumber, Paper } from '../components/ui'
@@ -7,6 +7,8 @@ import { getCatalogue, getQuote, saveQuote } from '../lib/db'
 import { CORE_GROUPS, inr, lineFromItem, newFacility, totals, uid } from '../lib/core'
 import { docModel } from '../lib/docs'
 import { track } from '../lib/track'
+import Ring from '../components/Ring'
+import { fireConfetti } from '../components/fx'
 
 const STEPS = ['Details', 'Build solution', 'Review & save']
 
@@ -53,7 +55,7 @@ export default function Builder() {
     const clean = { ...q, updatedAt: Date.now(), facilities: q.facilities.map(f => ({ ...f, lines: f.lines.filter(l => l.qty > 0) })) }
     await saveQuote(clean)
     if (!id) track('created', user, { ref: clean.ref, party: clean.party, detail: clean.mode === 'multi' ? 'Multi-facility' : 'Single facility' })
-    nav('/quote/' + clean.id)
+    nav('/quote/' + clean.id, { state: { fresh: true } })
   }
 
   return (
@@ -147,11 +149,15 @@ function Side({ fac, q, T }) {
   const rows = [...CORE_GROUPS, 'Software']
   const done = rows.filter(has).length
   const f = T.facs.find(x => x.id === fac.id)
+  const celebrated = useRef({})
+  useEffect(() => {
+    if (done === rows.length && !celebrated.current[fac.id]) { celebrated.current[fac.id] = true; fireConfetti(innerWidth * 0.75, innerHeight * 0.35) }
+  }, [done, rows.length, fac.id])
   return (
     <div className="side card">
       <h3>Your solution</h3>
       <p className="muted" style={{ margin: '2px 0 12px', fontSize: 13 }}>A complete setup needs a controller, reader, enclosure and software.</p>
-      <div className="bar"><motion.div animate={{ width: `${(done / rows.length) * 100}%` }} /></div>
+      <div className="ringwrap"><Ring value={done} total={rows.length} /><div className="muted" style={{ fontSize: 13 }}>{done === rows.length ? 'Complete solution!' : rows.length - done + ' more to go'}</div></div>
       <div className="checks">
         {rows.map(g => (
           <div key={g} className={'check ' + (has(g) ? 'ok' : '')}>
@@ -182,7 +188,7 @@ function Catalogue({ items, fac, setFac }) {
   }, [items])
 
   return groups.map(g => (
-    <div key={g.type + g.group}>
+    <motion.div key={g.type + g.group} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ duration: .45 }}>
       <div className="sec-h">
         <h3>{g.type === 'Software' ? 'Software' : g.group}</h3>
         <span className="tag">{g.type}</span>
@@ -218,6 +224,6 @@ function Catalogue({ items, fac, setFac }) {
           </div>
         </div>
       ))}
-    </div>
+    </motion.div>
   ))
 }

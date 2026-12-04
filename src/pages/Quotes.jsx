@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { fireConfetti } from '../components/fx'
 import { motion } from 'framer-motion'
 import { DocTabs, Page, useToast } from '../components/ui'
 import { useAuth } from '../lib/auth'
@@ -42,7 +43,9 @@ export function QuoteView() {
   const nav = useNavigate()
   const [q, setQ] = useState(undefined)
   const [toast, node] = useToast()
+  const { state } = useLocation()
   useEffect(() => { getQuote(id).then(setQ) }, [id])
+  useEffect(() => { if (state?.fresh) { setTimeout(() => fireConfetti(), 350); toast('Your documents are ready 🎉') } }, [])  // eslint-disable-line
   if (q === undefined) return <Page><p className="muted">Loading...</p></Page>
   if (!q) return <Page><div className="card empty">Proposal not found.</div></Page>
   return (

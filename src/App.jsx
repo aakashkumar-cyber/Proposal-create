@@ -1,4 +1,5 @@
 import Logo from './components/Logo'
+import Network from './components/Network'
 import { HashRouter, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import { AuthProvider, useAuth } from './lib/auth'
@@ -53,6 +54,7 @@ export default function App() {
   return (
     <HashRouter>
       <div className="aurora"><i /><i /><i /></div>
+      <Network />
       <AuthProvider>
         <Routes>
           <Route path="/s/:token" element={<Share />} />

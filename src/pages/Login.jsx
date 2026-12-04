@@ -1,23 +1,20 @@
-import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import Network from '../components/Network'
+import HeroScene from '../components/HeroScene'
 import Logo from '../components/Logo'
 import { useAuth } from '../lib/auth'
 
-function Network() {
-  const nodes = [[60, 300], [180, 190], [300, 260], [250, 90], [390, 150], [400, 330], [120, 60]]
+const WORDS = ['Quotation', 'BOM', 'Final Proposal']
+function Rotator() {
+  const [i, setI] = useState(0)
+  useEffect(() => { const t = setInterval(() => setI(v => (v + 1) % WORDS.length), 2200); return () => clearInterval(t) }, [])
   return (
-    <svg className="net" viewBox="0 0 460 400" fill="none">
-      {[[0, 1], [1, 2], [1, 3], [3, 4], [2, 4], [2, 5], [4, 5], [1, 6], [3, 6]].map(([a, b], i) => (
-        <line key={i} className="dash" x1={nodes[a][0]} y1={nodes[a][1]} x2={nodes[b][0]} y2={nodes[b][1]} stroke="#5eead4" strokeWidth="2" />
-      ))}
-      {nodes.map(([x, y], i) => (
-        <g key={i}>
-          <circle className="pulse" style={{ animationDelay: i * 0.3 + 's' }} cx={x} cy={y} r="14" fill="#5eead4" opacity=".4" />
-          <circle cx={x} cy={y} r="8" fill="#fff" />
-        </g>
-      ))}
-      <path d="M190 40a30 30 0 0 1 58 0 22 22 0 0 1 4 44h-70a22 22 0 0 1 8-44z" fill="#fff" opacity=".9" transform="translate(120 -20)" />
-    </svg>
+    <span className="rot">
+      <AnimatePresence mode="wait">
+        <motion.b key={i} initial={{ y: 28, opacity: 0, rotateX: -70 }} animate={{ y: 0, opacity: 1, rotateX: 0 }} exit={{ y: -28, opacity: 0, rotateX: 70 }} transition={{ duration: .35 }}>{WORDS[i]}</motion.b>
+      </AnimatePresence>
+    </span>
   )
 }
 
@@ -28,10 +25,11 @@ export default function Login() {
   return (
     <div className="login">
       <div className="hero">
-        <Network />
+        <Network dark absolute />
+        <HeroScene />
         <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
           <Logo height={52} chip />
-          <h1>Build a cloud access control <b>proposal</b> in minutes.</h1>
+          <h1>Build a cloud access control <Rotator /> in minutes.</h1>
           <p>Pick your premises, choose the controller, readers, enclosure and software, then send a Quotation, BOM and Final Proposal in one click.</p>
         </motion.div>
       </div>

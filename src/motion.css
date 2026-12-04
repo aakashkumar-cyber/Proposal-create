@@ -1,0 +1,91 @@
+/* ===== Motion & visual refresh (loaded after styles.css) ===== */
+:root {
+  --orange: #f7992a; --orange2: #ffb347; --charcoal: #393534;
+  --display: 'Sora', 'Segoe UI', system-ui, sans-serif;
+  --body: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --sh2: 0 14px 44px rgba(247, 153, 42, .32);
+}
+body { font-family: var(--body); letter-spacing: -.005em; }
+h1, h2, h3, .sidetot, .tot, .paper .ph h2, .step, .tab, .btn, .chip { font-family: var(--display); }
+h1, h2, h3 { letter-spacing: -.02em; }
+
+/* ---------- backdrop ---------- */
+.aurora { background: linear-gradient(135deg, #fff3e2, #f4f7fc 45%, #e6f3ff); }
+.aurora i:nth-child(1) { background: #ffc98a; }
+.aurora i:nth-child(2) { background: #9bd5ff; }
+.aurora i:nth-child(3) { background: #8df0de; opacity: .3; }
+.network { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.network.abs { position: absolute; z-index: 0; }
+
+/* ---------- buttons: orange CTA with sweeping shine ---------- */
+.btn.go { background: linear-gradient(135deg, var(--orange), var(--orange2)); color: #1c1200; position: relative; overflow: hidden; }
+.btn.go::after { content: ''; position: absolute; top: 0; left: -70%; width: 40%; height: 100%; background: linear-gradient(120deg, transparent, rgba(255, 255, 255, .65), transparent); transform: skewX(-20deg); animation: shine 3.8s ease-in-out infinite; }
+@keyframes shine { 0%, 55% { left: -70%; } 100% { left: 140%; } }
+.btn.go:hover { box-shadow: 0 12px 30px rgba(247, 153, 42, .5); }
+.btn { transition: transform .18s cubic-bezier(.3, 1.6, .5, 1), box-shadow .2s; }
+.tab.on { background: linear-gradient(135deg, var(--navy), var(--navy2)); }
+.nav a.on { background: linear-gradient(135deg, var(--orange), var(--orange2)); color: #1c1200; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--orange); box-shadow: 0 0 0 4px rgba(247, 153, 42, .2); }
+
+/* ---------- login hero ---------- */
+.hero { background: linear-gradient(150deg, #09162f, #0f2f63 55%, #0a5a58); }
+.hero > div:not(.scene) { position: relative; z-index: 2; }
+.hero h1 { font-family: var(--display); font-weight: 800; }
+.rot { display: inline-block; min-width: 4.5ch; perspective: 600px; }
+.rot b { display: inline-block; background: linear-gradient(90deg, var(--orange), var(--orange2), #ffd98a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.scene { position: absolute; right: -50px; bottom: -40px; width: 400px; height: 400px; display: grid; place-items: center; z-index: 1; opacity: .95; }
+.core { width: 110px; height: 110px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 10px rgba(255, 255, 255, .12), 0 0 60px rgba(247, 153, 42, .6); z-index: 3; animation: breathe 3.2s ease-in-out infinite; }
+.core img { width: 70px; height: 70px; object-fit: contain; }
+@keyframes breathe { 50% { transform: scale(1.07); } }
+.wave { position: absolute; inset: 50% auto auto 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 2px solid rgba(247, 153, 42, .7); animation: wave 4s ease-out infinite; }
+@keyframes wave { from { transform: scale(1); opacity: .8; } to { transform: scale(3.8); opacity: 0; } }
+.orbit { position: absolute; border-radius: 50%; border: 1.5px dashed rgba(255, 255, 255, .22); animation: spin linear infinite; }
+.orbit.rev { animation-direction: reverse; }
+.orbit-pos { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.badge { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 14px; background: rgba(255, 255, 255, .95); color: var(--navy); display: grid; place-items: center; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); animation: spin linear infinite reverse; }
+.orbit.rev .badge { animation-direction: normal; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- location cards ---------- */
+.start h1 { background: linear-gradient(90deg, var(--navy), #1b4b8f 60%, var(--orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.choices { perspective: 1200px; }
+.choice { transform-style: preserve-3d; background: rgba(255, 255, 255, .92); }
+.choice::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(247, 153, 42, .22), transparent 70%); }
+.choice:hover::before { opacity: 1; }
+.choice:hover { border-color: var(--orange); box-shadow: var(--sh2); }
+.choice:hover .go { background: var(--orange); }
+.choice .ico { animation: bob 4.5s ease-in-out infinite; transform: translateZ(40px); }
+@keyframes bob { 50% { transform: translateZ(40px) translateY(-6px); } }
+.choice h2, .choice .muted { transform: translateZ(22px); }
+
+/* ---------- builder ---------- */
+.ringwrap { display: flex; align-items: center; gap: 14px; margin: 6px 0 10px; }
+.ring { position: relative; flex: none; }
+.ring b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 20px; color: var(--navy); }
+.item { transition: border-color .2s, box-shadow .25s, background .2s, transform .25s cubic-bezier(.3, 1.5, .5, 1); }
+.item:hover { transform: translateY(-4px); }
+.item.sel { border-color: var(--orange); background: linear-gradient(180deg, #fff8ee, #fff); box-shadow: 0 10px 34px rgba(247, 153, 42, .28); animation: pop .45s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes pop { 0% { transform: scale(.96); } 60% { transform: scale(1.035); } 100% { transform: scale(1); } }
+.tick { background: var(--orange); }
+.item .desc { background: #fff1de; }
+.sub-h { color: var(--orange); }
+.step.on b { background: var(--orange); color: #1c1200; box-shadow: 0 0 0 5px rgba(247, 153, 42, .22); animation: ping 2s ease-out infinite; }
+@keyframes ping { 70% { box-shadow: 0 0 0 11px rgba(247, 153, 42, 0); } }
+.step.done b { background: var(--teal); }
+.side .card, .side.card { backdrop-filter: blur(6px); }
+
+/* ---------- documents / lists ---------- */
+.paper .ph { background: linear-gradient(120deg, var(--navy), #12306a); border-bottom-color: var(--orange); position: relative; overflow: hidden; }
+.paper .ph::after { content: ''; position: absolute; top: 0; left: -40%; width: 30%; height: 100%; background: linear-gradient(120deg, transparent, rgba(255, 255, 255, .12), transparent); transform: skewX(-20deg); animation: shine 6s ease-in-out infinite; }
+.totbox .gt { background: linear-gradient(120deg, var(--navy), #12306a); }
+.qcard { transition: transform .25s cubic-bezier(.3, 1.5, .5, 1), box-shadow .25s; }
+.qcard:hover { box-shadow: var(--sh2); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+@media (max-width: 860px) {
+  .scene { width: 300px; height: 300px; right: -70px; bottom: -60px; transform: scale(.7); }
+}
+
+.hero p { max-width: 400px; }

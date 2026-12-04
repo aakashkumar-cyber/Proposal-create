@@ -73,7 +73,7 @@ function Tbl({ m, lines }) {
       <thead><tr>{h.map((x, i) => <th key={x} className={m.prices ? (i >= 5 ? 'r' : i === 4 ? 'c' : '') : i === 4 ? 'c' : ''}>{x}</th>)}</tr></thead>
       <tbody>
         {rowsOf(m, lines, false).map((r, ri) => (
-          <tr key={ri}>{r.map((c, i) => <td key={i} className={m.prices ? (i >= 5 ? 'r' : i === 4 ? 'c' : '') : i === 4 ? 'c' : ''}>{c}</td>)}</tr>
+          <motion.tr key={ri} initial={{ opacity: 0, x: -18 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + ri * 0.05, duration: .35 }}>{r.map((c, i) => <td key={i} className={m.prices ? (i >= 5 ? 'r' : i === 4 ? 'c' : '') : i === 4 ? 'c' : ''}>{c}</td>)}</motion.tr>
         ))}
         {!lines.length && <tr><td colSpan={h.length} className="muted c">No items selected</td></tr>}
       </tbody>
@@ -105,7 +105,7 @@ export function DocTabs({ q, link, toast, showShare = true }) {
           <button className="btn sm" disabled={!!busy} onClick={run('doc', async () => { await downloadDocx(m); log('downloaded', 'Word') })}>{busy === 'doc' ? '...' : '⬇ Word'}</button>
         </div>
       </div>
-      <motion.div key={type} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}><Paper m={m} /></motion.div>
+      <motion.div key={type} initial={{ opacity: 0, y: 40, rotateX: 6, scale: .97 }} animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 110, damping: 16 }} style={{ transformPerspective: 1200 }}><Paper m={m} /></motion.div>
       {showShare && (
         <div className="card noprint" style={{ marginTop: 20 }}>
           <h3 style={{ marginBottom: 4 }}>Send to {q.org === 'idcube' ? 'System Integrator' : 'customer'}</h3>
