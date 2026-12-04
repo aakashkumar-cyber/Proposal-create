@@ -6,6 +6,7 @@ import { useAuth } from '../lib/auth'
 import { getCatalogue, getQuote, saveQuote } from '../lib/db'
 import { CORE_GROUPS, inr, lineFromItem, newFacility, totals, uid } from '../lib/core'
 import { docModel } from '../lib/docs'
+import { track } from '../lib/track'
 
 const STEPS = ['Details', 'Build solution', 'Review & save']
 
@@ -51,6 +52,7 @@ export default function Builder() {
     setSaving(true)
     const clean = { ...q, updatedAt: Date.now(), facilities: q.facilities.map(f => ({ ...f, lines: f.lines.filter(l => l.qty > 0) })) }
     await saveQuote(clean)
+    if (!id) track('created', user, { ref: clean.ref, party: clean.party, detail: clean.mode === 'multi' ? 'Multi-facility' : 'Single facility' })
     nav('/quote/' + clean.id)
   }
 

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
-import { SHEET_URL, auth, google, isIdcubeEmail, live, masters } from './firebase'
+import { auth, google, isIdcubeEmail, live, masters } from './firebase'
+import { track } from './track'
 import { getUser, saveUser } from './db'
 import { ls } from './core'
 
@@ -8,15 +9,6 @@ const Ctx = createContext(null)
 export const useAuth = () => useContext(Ctx)
 
 const orgOf = email => (masters.idcube.includes(email) ? 'idcube' : masters.si.includes(email) ? 'si' : isIdcubeEmail(email) ? 'idcube' : 'si')
-
-// append one row to the Google Sheet (Apps Script web app). Fire-and-forget.
-function logToSheet(u) {
-  if (!SHEET_URL) return
-  fetch(SHEET_URL, {
-    method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify({ time: new Date().toISOString(), email: u.email, name: u.name, org: u.org === 'idcube' ? 'IDCUBE' : 'External / SI', salesEmail: u.salesEmail || '', provider: live ? 'google' : 'demo' }),
-  }).catch(() => {})
-}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(undefined)
@@ -36,7 +28,7 @@ export function AuthProvider({ children }) {
     const org = orgOf(email)
     if (org === 'si' && !masters.si.includes(email)) { setPending({ ...identity, email }); return setUser(null) }
     p = { uid: identity.uid, email, name: identity.name, org, salesEmail: org === 'idcube' ? email : '', firstLogin: Date.now(), lastLogin: Date.now(), logins: 1 }
-    await saveUser(p); logToSheet(p)
+    await saveUser(p); track('newuser', p)
     setUser(toUser(p))
   }
 
@@ -69,7 +61,7 @@ export function AuthProvider({ children }) {
       if (!isIdcubeEmail(sales)) return setError('Please enter the IDCUBE sales person’s email (it must end with the IDCUBE domain).')
       const p = { uid: pending.uid, email: pending.email, name: pending.name, org: 'si', salesEmail: sales, firstLogin: Date.now(), lastLogin: Date.now(), logins: 1 }
       setError('')
-      await saveUser(p); logToSheet(p)
+      await saveUser(p); track('newuser', p)
       setPending(null); setUser(toUser(p))
     },
     logout() { setPending(null); setError(''); if (live) signOut(auth); else { ls.del('demoUser'); setUser(null) } },

@@ -6,6 +6,7 @@ import { useAuth } from '../lib/auth'
 import { deleteQuote, getQuote, listQuotes } from '../lib/db'
 import { inr, shareUrl, totals } from '../lib/core'
 import { live } from '../lib/firebase'
+import { track } from '../lib/track'
 
 export function QuoteList() {
   const { user } = useAuth()
@@ -37,6 +38,7 @@ export function QuoteList() {
 
 export function QuoteView() {
   const { id } = useParams()
+  const { user } = useAuth()
   const nav = useNavigate()
   const [q, setQ] = useState(undefined)
   const [toast, node] = useToast()
@@ -49,7 +51,7 @@ export function QuoteView() {
         <div><h1>{q.party}</h1><div className="muted">{q.ref} {'·'} {q.project}</div></div>
         <div className="row">
           <Link className="btn ghost sm" to={'/build/' + q.id}>{'✎'} Edit items</Link>
-          <button className="btn danger sm" onClick={async () => { if (confirm('Delete this proposal?')) { await deleteQuote(q.id); nav('/quotes') } }}>Delete</button>
+          <button className="btn danger sm" onClick={async () => { if (confirm('Delete this proposal?')) { await deleteQuote(q.id); track('deleted', user, { ref: q.ref, party: q.party }); nav('/quotes') } }}>Delete</button>
         </div>
       </div>
       <DocTabs q={q} link={shareUrl(q, live)} toast={toast} />

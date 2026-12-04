@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { animate, motion } from 'framer-motion'
 import { docModel, downloadDocx, downloadPdf, fileName, pdfBlob, rowsOf, tableHeads, totalsRows } from '../lib/docs'
 import Logo from './Logo'
+import { useAuth } from '../lib/auth'
+import { track } from '../lib/track'
 import { DOC_TYPES, inr } from '../lib/core'
 
 export function AnimatedNumber({ value }) {
@@ -80,6 +82,7 @@ function Tbl({ m, lines }) {
 }
 
 export function DocTabs({ q, link, toast, showShare = true }) {
+  const { user } = useAuth()
   const [type, setType] = useState('proposal')
   const m = docModel(q, type)
   const [busy, setBusy] = useState('')
@@ -87,9 +90,10 @@ export function DocTabs({ q, link, toast, showShare = true }) {
 
   async function sharePdf() {
     const file = new File([pdfBlob(m)], fileName(m, 'pdf'), { type: 'application/pdf' })
-    if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: m.title, text })
+    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: m.title, text }); log('shared', 'Share sheet (PDF)') }
     else { downloadPdf(m); toast('PDF downloaded - attach it to your message') }
   }
+  const log = (event, detail) => track(event, user, { ref: q.ref, party: q.party, detail: m.title + ' - ' + detail })
   const run = (k, fn) => async () => { setBusy(k); try { await fn() } finally { setBusy('') } }
 
   return (
@@ -97,8 +101,8 @@ export function DocTabs({ q, link, toast, showShare = true }) {
       <div className="tabs noprint">
         {Object.entries(DOC_TYPES).map(([k, v]) => <button key={k} className={'tab ' + (type === k ? 'on' : '')} onClick={() => setType(k)}>{v.label}</button>)}
         <div className="shares" style={{ marginLeft: 'auto' }}>
-          <button className="btn go sm" disabled={!!busy} onClick={run('pdf', () => downloadPdf(m))}>{busy === 'pdf' ? '...' : '⬇ PDF'}</button>
-          <button className="btn sm" disabled={!!busy} onClick={run('doc', () => downloadDocx(m))}>{busy === 'doc' ? '...' : '⬇ Word'}</button>
+          <button className="btn go sm" disabled={!!busy} onClick={run('pdf', () => { downloadPdf(m); log('downloaded', 'PDF') })}>{busy === 'pdf' ? '...' : '⬇ PDF'}</button>
+          <button className="btn sm" disabled={!!busy} onClick={run('doc', async () => { await downloadDocx(m); log('downloaded', 'Word') })}>{busy === 'doc' ? '...' : '⬇ Word'}</button>
         </div>
       </div>
       <motion.div key={type} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}><Paper m={m} /></motion.div>
@@ -113,13 +117,15 @@ export function DocTabs({ q, link, toast, showShare = true }) {
           <div className="shares">
             <button className="btn" onClick={() => {
               const to = document.getElementById('to-email').value
+              log('shared', 'Email')
               location.href = `mailto:${to}?subject=${encodeURIComponent(m.title + ' ' + q.ref + ' - IDCUBE')}&body=${encodeURIComponent(text)}`
             }}>{'✉'} Email</button>
             <button className="btn" style={{ background: '#25d366' }} onClick={() => {
               const n = document.getElementById('to-wa').value.replace(/\D/g, '')
+              log('shared', 'WhatsApp')
               window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`, '_blank')
             }}>{'☎'} WhatsApp</button>
-            <button className="btn ghost" onClick={() => { navigator.clipboard?.writeText(link); toast('Link copied') }}>{'🔗'} Copy link</button>
+            <button className="btn ghost" onClick={() => { navigator.clipboard?.writeText(link); log('shared', 'Link copied'); toast('Link copied') }}>{'🔗'} Copy link</button>
             <button className="btn ghost" onClick={run('sh', sharePdf)}>{'📎'} Share PDF file</button>
           </div>
         </div>
