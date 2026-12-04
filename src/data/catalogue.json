@@ -1,0 +1,302 @@
+[
+ {
+  "id": "i1",
+  "type": "Hardware",
+  "group": "Controller",
+  "sub": "Controller",
+  "name": "Openhex 44",
+  "price": 1000,
+  "description": "",
+  "code": ""
+ },
+ {
+  "id": "i2",
+  "type": "Hardware",
+  "group": "Controller",
+  "sub": "Controller",
+  "name": "Openhex 24",
+  "price": 1000,
+  "description": "",
+  "code": ""
+ },
+ {
+  "id": "i3",
+  "type": "Hardware",
+  "group": "Reader",
+  "sub": "Reader-AXS Mullion Mount",
+  "name": "Basic AXS",
+  "price": 1000,
+  "description": "Mifare/Desfore CSN card, Bluetooth credential",
+  "code": "AXS+MQNDB"
+ },
+ {
+  "id": "i4",
+  "type": "Hardware",
+  "group": "Reader",
+  "sub": "Reader-AXS Mullion Mount",
+  "name": "Secure AXS",
+  "price": 1000,
+  "description": "All features of Basic AXS and Mifare/Desfire with custom Keys",
+  "code": ""
+ },
+ {
+  "id": "i5",
+  "type": "Hardware",
+  "group": "Reader",
+  "sub": "Reader-AXS Mullion Mount",
+  "name": "Secure and QR AXS",
+  "price": 1000,
+  "description": "All features of Secure AXS and Mifare/Desfire with custom Keys",
+  "code": ""
+ },
+ {
+  "id": "i6",
+  "type": "Hardware",
+  "group": "Reader",
+  "sub": "Reader-AXS Mullion Mount",
+  "name": "Basic and QR",
+  "price": 1000,
+  "description": "All features of Basic AXS and QR code reader",
+  "code": ""
+ },
+ {
+  "id": "i7",
+  "type": "Hardware",
+  "group": "Reader",
+  "sub": "Signo",
+  "name": "SIGNO-20NKS",
+  "price": 1000,
+  "description": "",
+  "code": ""
+ },
+ {
+  "id": "i8",
+  "type": "Hardware",
+  "group": "Reader",
+  "sub": "Signo",
+  "name": "SIGNO-40NKS",
+  "price": 1000,
+  "description": "",
+  "code": ""
+ },
+ {
+  "id": "i9",
+  "type": "Hardware",
+  "group": "Reader",
+  "sub": "Signo",
+  "name": "SIGNO-25BNKS",
+  "price": 1000,
+  "description": "",
+  "code": ""
+ },
+ {
+  "id": "i10",
+  "type": "Hardware",
+  "group": "Reader",
+  "sub": "Amico",
+  "name": "AMICO-VL35LF-000",
+  "price": 1000,
+  "description": "",
+  "code": ""
+ },
+ {
+  "id": "i11",
+  "type": "Hardware",
+  "group": "Reader",
+  "sub": "Amico",
+  "name": "HID AMICO 7 FACIAL BIO",
+  "price": 1000,
+  "description": "",
+  "code": ""
+ },
+ {
+  "id": "i12",
+  "type": "Hardware",
+  "group": "Reader",
+  "sub": "IDLR",
+  "name": "IDLR",
+  "price": 1000,
+  "description": "",
+  "code": ""
+ },
+ {
+  "id": "i13",
+  "type": "Hardware",
+  "group": "Enclosure",
+  "sub": "Enclosure",
+  "name": "Single Board Enclosure",
+  "price": 1000,
+  "description": "[E1MSC3000-V3] Single-board Enclosure with Power Supply & Charging Circuit Version 3\r\nSingle-board Enclosure with Power Supply & Charging Circuit-Version 3",
+  "code": "E1MSC3000-V3"
+ },
+ {
+  "id": "i14",
+  "type": "Hardware",
+  "group": "Enclosure",
+  "sub": "Enclosure",
+  "name": "Single Board Enclosure",
+  "price": 1000,
+  "description": "[E1MSP3000-V3] Enclosure E1-Black\r\nSingle-board Enclosure with Power Supply (Black)",
+  "code": "E1MSP3000-V3"
+ },
+ {
+  "id": "i15",
+  "type": "Hardware",
+  "group": "Enclosure",
+  "sub": "Enclosure",
+  "name": "Dual Board Enclosure",
+  "price": 1000,
+  "description": "[E2MSC6000-V3] Dual-board Enclosure with Power Supply & Charging Circuit Version 3\r\n[E2MSC6000-V3] Enclosure E2C - V3\r\nDual-board Enclosure with Power Supply & Charging Circuit - Version 3",
+  "code": "E2MSC6000-V3"
+ },
+ {
+  "id": "i16",
+  "type": "Hardware",
+  "group": "Enclosure",
+  "sub": "Enclosure",
+  "name": "Four Board Enclosure",
+  "price": 1000,
+  "description": "[E4MSC16000-V3] Enclosure E4C - V3\r\nFour-board Enclosure with Power Supply & Charging Circuit - Version 3",
+  "code": "E4MSC16000-V3"
+ },
+ {
+  "id": "i17",
+  "type": "Hardware",
+  "group": "Enclosure",
+  "sub": "Enclosure",
+  "name": "E1PNC3000",
+  "price": 1000,
+  "description": "[E1PNC3000] PN Enclosure with PS & CC\r\nSingle Controller MS Customized Enclosure for BASF",
+  "code": "E1PNC3000"
+ },
+ {
+  "id": "i18",
+  "type": "Hardware",
+  "group": "Enclosure",
+  "sub": "Enclosure",
+  "name": "E1MS00000-V3",
+  "price": 1000,
+  "description": "[E1MS00000-V3] MS Enclosure with Gland for 1 Controller - Black",
+  "code": "E1MS00000-V3"
+ },
+ {
+  "id": "i19",
+  "type": "Hardware",
+  "group": "Enclosure",
+  "sub": "Enclosure",
+  "name": "E1MSC3000",
+  "price": 1000,
+  "description": "[E1MSC3000] Single Controller MS Enclosure with PS & CC",
+  "code": "E1MSC3000"
+ },
+ {
+  "id": "i20",
+  "type": "Software",
+  "group": "Software",
+  "sub": "Software",
+  "name": "Attendio",
+  "price": 1000,
+  "description": "",
+  "code": ""
+ },
+ {
+  "id": "i21",
+  "type": "Software",
+  "group": "Software",
+  "sub": "Software",
+  "name": "ezvisit",
+  "price": 1000,
+  "description": "",
+  "code": ""
+ },
+ {
+  "id": "i22",
+  "type": "Software",
+  "group": "Software",
+  "sub": "Software",
+  "name": "AI Insight",
+  "price": 1000,
+  "description": "",
+  "code": ""
+ },
+ {
+  "id": "i23",
+  "type": "Software",
+  "group": "Software",
+  "sub": "Software",
+  "name": "Green ID app",
+  "price": 1000,
+  "description": "",
+  "code": ""
+ },
+ {
+  "id": "i24",
+  "type": "Software",
+  "group": "Software",
+  "sub": "Software",
+  "name": "Bluetooth Credentials",
+  "price": 1000,
+  "description": "",
+  "code": ""
+ },
+ {
+  "id": "i25",
+  "type": "Software",
+  "group": "Software",
+  "sub": "Software",
+  "name": "DQR Credentials",
+  "price": 1000,
+  "description": "",
+  "code": ""
+ },
+ {
+  "id": "i26",
+  "type": "Software",
+  "group": "Software",
+  "sub": "Software",
+  "name": "Apple wallet Credentials",
+  "price": 1000,
+  "description": "",
+  "code": ""
+ },
+ {
+  "id": "i27",
+  "type": "Software",
+  "group": "Software",
+  "sub": "Software",
+  "name": "Google wallet Credentials",
+  "price": 1000,
+  "description": "",
+  "code": ""
+ },
+ {
+  "id": "i28",
+  "type": "Software",
+  "group": "Software",
+  "sub": "Software",
+  "name": "SSO Integration",
+  "price": 1000,
+  "description": "",
+  "code": ""
+ },
+ {
+  "id": "i29",
+  "type": "Software",
+  "group": "Software",
+  "sub": "Software",
+  "name": "HRMS/ERP Integration",
+  "price": 1000,
+  "description": "",
+  "code": ""
+ },
+ {
+  "id": "i30",
+  "type": "Software",
+  "group": "Software",
+  "sub": "Software",
+  "name": "Elevator integration",
+  "price": 1000,
+  "description": "",
+  "code": ""
+ }
+]

@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // EDIT these two emails to match VITE_MASTER_IDCUBE / VITE_MASTER_SI
+    function idcMaster() { return request.auth != null && request.auth.token.email == 'idcube.master@idcubesystems.com'; }
+    function siMaster()  { return request.auth != null && request.auth.token.email == 'si.master@example.com'; }
+    function signed() { return request.auth != null; }
+
+    match /config/{d} {
+      allow read: if signed();
+      allow write: if idcMaster();
+    }
+    match /access/{email} {
+      allow read: if signed() && (request.auth.token.email == email || idcMaster() || siMaster());
+      allow create, update: if idcMaster() || (siMaster() && request.resource.data.org == 'si');
+      allow delete: if idcMaster() || (siMaster() && resource.data.org == 'si');
+    }
+    match /quotes/{id} {
+      allow get: if true;  // anyone holding the share link
+      allow list: if signed() && (resource.data.ownerUid == request.auth.uid
+                  || (idcMaster() && resource.data.org == 'idcube')
+                  || (siMaster() && resource.data.org == 'si'));
+      allow create: if signed() && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if signed() && (resource.data.ownerUid == request.auth.uid || idcMaster() || siMaster());
+    }
+  }
+}

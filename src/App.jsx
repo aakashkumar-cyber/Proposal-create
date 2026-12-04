@@ -1,0 +1,63 @@
+import { HashRouter, NavLink, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { AnimatePresence } from 'framer-motion'
+import { AuthProvider, useAuth } from './lib/auth'
+import Login from './pages/Login'
+import Start from './pages/Start'
+import Builder from './pages/Builder'
+import { QuoteList, QuoteView } from './pages/Quotes'
+import Share from './pages/Share'
+import Admin from './pages/Admin'
+
+function Shell() {
+  const { user, logout, live } = useAuth()
+  const loc = useLocation()
+  return (
+    <>
+      {!live && <div className="banner noprint">Demo mode: data is stored only in this browser. Add Firebase keys to go live.</div>}
+      <div className="top noprint">
+        <Link className="brand" to="/"><div className="logo">{'⚡'}</div><div>IDCUBE<small>CLOUD ACCESS CONTROL</small></div></Link>
+        <nav className="nav">
+          <NavLink to="/" end>New proposal</NavLink>
+          <NavLink to="/quotes">My proposals</NavLink>
+          {user.isMaster && <NavLink to="/admin">Admin</NavLink>}
+        </nav>
+        <div className="who">
+          <span className={'chip ' + user.org}>{user.org === 'idcube' ? 'IDCUBE' : 'SI'}{user.isMaster ? ' Master' : ''}</span>
+          <span className="muted">{user.name}</span>
+          <button className="btn ghost sm" onClick={logout}>Sign out</button>
+        </div>
+      </div>
+      <AnimatePresence mode="wait">
+        <Routes location={loc} key={loc.pathname}>
+          <Route path="/" element={<Start />} />
+          <Route path="/build" element={<Builder />} />
+          <Route path="/build/:id" element={<Builder />} />
+          <Route path="/quotes" element={<QuoteList />} />
+          <Route path="/quote/:id" element={<QuoteView />} />
+          <Route path="/admin" element={user.isMaster ? <Admin /> : <Navigate to="/" />} />
+          <Route path="*" element={<Navigate to="/" />} />
+        </Routes>
+      </AnimatePresence>
+    </>
+  )
+}
+
+function Gate() {
+  const { user } = useAuth()
+  if (user === undefined) return null
+  return user ? <Shell /> : <Login />
+}
+
+export default function App() {
+  return (
+    <HashRouter>
+      <div className="aurora"><i /><i /><i /></div>
+      <AuthProvider>
+        <Routes>
+          <Route path="/s/:token" element={<Share />} />
+          <Route path="*" element={<Gate />} />
+        </Routes>
+      </AuthProvider>
+    </HashRouter>
+  )
+}
