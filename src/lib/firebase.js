@@ -12,3 +12,7 @@ export const google = live ? new GoogleAuthProvider() : null
 
 const list = v => (v || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
 export const masters = { idcube: list(e.VITE_MASTER_IDCUBE), si: list(e.VITE_MASTER_SI) }
+export const IDCUBE_DOMAIN = (e.VITE_IDCUBE_DOMAIN || 'idcubesystems.com').toLowerCase()
+export const isIdcubeEmail = s => (s || '').trim().toLowerCase().endsWith('@' + IDCUBE_DOMAIN)
+// Google Apps Script web-app URL that appends a row to the login Google Sheet (see apps-script/Code.gs)
+export const SHEET_URL = e.VITE_SHEET_WEBHOOK || ''

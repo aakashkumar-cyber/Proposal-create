@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { read, utils } from 'xlsx'
 import { Page, useToast } from '../components/ui'
 import { useAuth } from '../lib/auth'
-import { addAccess, getCatalogue, listAccess, removeAccess, saveCatalogue } from '../lib/db'
+import { getCatalogue, listUsers, removeUser, saveCatalogue } from '../lib/db'
 import { defaultCatalogue, inr } from '../lib/core'
 
 const fix = s => String(s ?? '').trim().replace(/Ensclosure/g, 'Enclosure').replace(/Enlosure/g, 'Enclosure')
@@ -13,9 +13,7 @@ export default function Admin() {
   const [toast, node] = useToast()
   const [cat, setCat] = useState(null)
   const [people, setPeople] = useState([])
-  const [email, setEmail] = useState('')
-  const [name, setName] = useState('')
-  const loadPeople = () => listAccess(user.org).then(setPeople)
+  const loadPeople = () => listUsers(user).then(setPeople)
   useEffect(() => { getCatalogue().then(setCat); loadPeople() }, [])  // eslint-disable-line
   const isIdc = user.org === 'idcube'
 
@@ -40,17 +38,15 @@ export default function Admin() {
     <Page>
       <h1 style={{ marginBottom: 20 }}>Admin</h1>
       <div className="card" style={{ marginBottom: 24 }}>
-        <h3>Team access - {isIdc ? 'IDCUBE sales team' : 'SI team'}</h3>
-        <p className="muted">Add the email of each person who may sign in (Google or email/password).</p>
-        <div className="row" style={{ marginBottom: 14 }}>
-          <input style={{ flex: 1, minWidth: 200, padding: 12, borderRadius: 10, border: '1.5px solid var(--line)' }} placeholder="name@company.com" value={email} onChange={e => setEmail(e.target.value)} />
-          <input style={{ flex: 1, minWidth: 140, padding: 12, borderRadius: 10, border: '1.5px solid var(--line)' }} placeholder="Name (optional)" value={name} onChange={e => setName(e.target.value)} />
-          <button className="btn go" disabled={!email.includes('@')} onClick={async () => { await addAccess(email, { org: user.org, name, addedBy: user.email }); setEmail(''); setName(''); loadPeople(); toast('User added') }}>Add user</button>
-        </div>
-        <table className="tbl"><tbody>
-          {people.map(p => <tr key={p.email}><td>{p.email}</td><td>{p.name}</td><td className="r"><button className="btn danger sm" onClick={async () => { await removeAccess(p.email); loadPeople() }}>Remove</button></td></tr>)}
-          {!people.length && <tr><td className="muted">No team members added yet.</td></tr>}
-        </tbody></table>
+        <h3>Registered users</h3>
+        <p className="muted">Created automatically at first sign-in (also logged to your Google Sheet). External users are linked to the IDCUBE sales person they named.</p>
+        <div style={{ overflowX: 'auto' }}><table className="tbl">
+          <thead><tr><th>Email</th><th>Name</th><th>Type</th><th>Sales contact</th><th>First login</th><th /></tr></thead>
+          <tbody>
+            {people.map(p => <tr key={p.email}><td>{p.email}</td><td>{p.name}</td><td>{p.org === 'idcube' ? 'IDCUBE' : 'External'}</td><td>{p.org === 'si' ? p.salesEmail : '-'}</td><td>{new Date(p.firstLogin).toLocaleDateString('en-IN')}</td><td className="r"><button className="btn danger sm" onClick={async () => { await removeUser(p.email); loadPeople() }}>Remove</button></td></tr>)}
+            {!people.length && <tr><td className="muted" colSpan={6}>No users have signed in yet.</td></tr>}
+          </tbody>
+        </table></div>
       </div>
 
       {isIdc && cat && (

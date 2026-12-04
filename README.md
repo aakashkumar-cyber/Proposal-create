@@ -8,17 +8,19 @@ React + Vite + Firebase (Auth + Firestore). Creates Quotation, BOM (quantities o
     npm run build      # production build in dist/
 
 ## Go live (Firebase)
-1. Create a Firebase project; enable Authentication > Google and Email/Password; create Firestore.
+1. Create a Firebase project; enable Authentication > Google; create Firestore.
 2. Copy `.env.example` to `.env` and fill in the keys and the two master emails.
 3. Put the same two master emails in `firestore.rules` and publish the rules.
 4. `firebase deploy --only hosting` (or any static host) to publish `dist/`.
 5. Add your authorised domain under Authentication > Settings.
 
-## Users
-- Two master users (env): IDCUBE master and SI master.
-- Masters add team emails in Admin; only listed emails can sign in.
-- IDCUBE users are asked for the **SI name**; SI users are asked for the **Customer name**.
-- Only the IDCUBE master edits the catalogue/prices (Admin > import Excel or edit inline).
+## Sign-in (federated, Google)
+- One field: the user types their email, then Google authenticates it (account picker, saved password/passkey autofill).
+- `@idcubesystems.com` emails become IDCUBE sales users automatically.
+- Any other email is an external/SI user and is asked for the email of their IDCUBE sales person. Their proposals are visible to that sales person only (IDCUBE master sees all).
+- Each new user is stored in Firestore (`users`) and appended to a Google Sheet: create a Sheet, paste `apps-script/Code.gs` into Extensions > Apps Script, deploy as Web app (anyone), and set the URL as `VITE_SHEET_WEBHOOK`.
+- Two master users (env): IDCUBE master (all proposals, catalogue, users) and SI master (SI-side proposals and users).
+- IDCUBE users are asked for the **SI name**; SI users for the **Customer name**.
 
 ## Catalogue
 Columns: Sr No, Type, Heading, Sub-Heading, Name, Price, Description, Code. The built-in list comes from `catalogue-template.xlsx` (test prices of 1000).

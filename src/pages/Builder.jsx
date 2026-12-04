@@ -30,7 +30,7 @@ export default function Builder() {
         const d = new Date()
         setQ({
           id: uid(), ref: `IDC-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${Math.floor(Math.random() * 9000 + 1000)}`,
-          mode, org: user.org, ownerUid: user.uid, ownerName: user.name, party: '', project: '', contactEmail: '', contactPhone: '',
+          mode, org: user.org, ownerUid: user.uid, ownerEmail: user.email, salesEmail: user.salesEmail || user.email, ownerName: user.name, party: '', project: '', contactEmail: '', contactPhone: '',
           facilities: [newFacility(mode === 'single' ? 'Main premises' : 'Facility 1')],
           discount: 0, gst: c.gst ?? 18, terms: [...c.terms], createdAt: Date.now(), updatedAt: Date.now(),
         })

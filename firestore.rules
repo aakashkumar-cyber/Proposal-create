@@ -1,27 +1,36 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // EDIT these two emails to match VITE_MASTER_IDCUBE / VITE_MASTER_SI
+    // EDIT: master emails (same as VITE_MASTER_IDCUBE / VITE_MASTER_SI) and the IDCUBE email domain
     function idcMaster() { return request.auth != null && request.auth.token.email == 'idcube.master@idcubesystems.com'; }
     function siMaster()  { return request.auth != null && request.auth.token.email == 'si.master@example.com'; }
     function signed() { return request.auth != null; }
+    function idcEmail(e) { return e.matches('.*@idcubesystems[.]com'); }
 
     match /config/{d} {
       allow read: if signed();
       allow write: if idcMaster();
     }
-    match /access/{email} {
+
+    // one document per user, created at first sign-in
+    match /users/{email} {
       allow read: if signed() && (request.auth.token.email == email || idcMaster() || siMaster());
-      allow create, update: if idcMaster() || (siMaster() && request.resource.data.org == 'si');
-      allow delete: if idcMaster() || (siMaster() && resource.data.org == 'si');
+      allow create, update: if signed() && request.auth.token.email == email
+        && (request.resource.data.org == 'si'
+            ? (idcEmail(request.resource.data.salesEmail) || siMaster())
+            : idcEmail(email) || idcMaster());
+      allow delete: if idcMaster() || siMaster();
     }
+
     match /quotes/{id} {
       allow get: if true;  // anyone holding the share link
-      allow list: if signed() && (resource.data.ownerUid == request.auth.uid
-                  || (idcMaster() && resource.data.org == 'idcube')
+      // a sales person sees only proposals assigned to them
+      allow list: if signed() && (resource.data.salesEmail == request.auth.token.email
+                  || idcMaster()
                   || (siMaster() && resource.data.org == 'si'));
       allow create: if signed() && request.resource.data.ownerUid == request.auth.uid;
-      allow update, delete: if signed() && (resource.data.ownerUid == request.auth.uid || idcMaster() || siMaster());
+      allow update, delete: if signed() && (resource.data.ownerUid == request.auth.uid
+                  || resource.data.salesEmail == request.auth.token.email || idcMaster());
     }
   }
 }

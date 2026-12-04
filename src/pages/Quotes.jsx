@@ -18,7 +18,7 @@ export function QuoteList() {
         <Link className="btn go" to="/">+ New proposal</Link>
       </div>
       {list === null && <p className="muted">Loading...</p>}
-      {list?.length === 0 && <div className="card empty"><div style={{ fontSize: 48 }}>{'📄'}</div>No proposals yet. Create your first one!</div>}
+      {list?.length === 0 && <div className="card empty"><div style={{ fontSize: 48 }}>{'📄'}</div>{user.org === 'si' && !user.isMaster ? 'Proposals you create are sent to your IDCUBE sales contact (' + user.salesEmail + ') and are available to them.' : 'No proposals yet. Create your first one!'}</div>}
       {list?.map((q, i) => (
         <motion.div key={q.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
           <Link className="qcard" to={'/quote/' + q.id}>

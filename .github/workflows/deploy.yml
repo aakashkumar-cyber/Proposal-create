@@ -32,6 +32,7 @@ jobs:
           VITE_FB_APP_ID: ${{ secrets.VITE_FB_APP_ID }}
           VITE_MASTER_IDCUBE: ${{ secrets.VITE_MASTER_IDCUBE }}
           VITE_MASTER_SI: ${{ secrets.VITE_MASTER_SI }}
+          VITE_SHEET_WEBHOOK: ${{ secrets.VITE_SHEET_WEBHOOK }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
