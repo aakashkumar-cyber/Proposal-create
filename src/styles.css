@@ -136,7 +136,7 @@ h1, h2, h3 { margin: 0; letter-spacing: -.01em; }
 .paper .ph b { font-size: 26px; } .paper .ph h2 { font-size: 22px; letter-spacing: .08em; }
 .paper .pb { padding: 28px 32px; }
 .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 30px; margin-bottom: 22px; font-size: 14px; }
-.meta span { color: var(--navy2); font-weight: 700; display: inline-block; width: 120px; }
+.meta span { color: var(--navy2); font-weight: 700; display: inline-block; width: 160px; }
 .shares { display: flex; gap: 10px; flex-wrap: wrap; }
 .qcard { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 16px; background: #fff; box-shadow: var(--sh); margin-bottom: 12px; text-decoration: none; color: inherit; transition: .2s; }
 .qcard:hover { transform: translateX(6px); box-shadow: var(--sh2); }
