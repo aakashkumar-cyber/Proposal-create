@@ -34,14 +34,14 @@ export function AuthProvider({ children }) {
       return setUser(toUser({ ...p, uid: identity.uid }))
     }
     const org = orgOf(email)
-    if (org === 'si' && !masters.si.includes(email)) return setPending({ ...identity, email })
+    if (org === 'si' && !masters.si.includes(email)) { setPending({ ...identity, email }); return setUser(null) }
     p = { uid: identity.uid, email, name: identity.name, org, salesEmail: org === 'idcube' ? email : '', firstLogin: Date.now(), lastLogin: Date.now(), logins: 1 }
     await saveUser(p); logToSheet(p)
     setUser(toUser(p))
   }
 
   useEffect(() => {
-    if (!live) { const d = ls.get('demoUser', null); if (d) finish(d); else setUser(null); return }
+    if (!live) { const d = ls.get('demoUser', null); if (d) finish(d).catch(() => { ls.del('demoUser'); setUser(null) }); else setUser(null); return }
     return onAuthStateChanged(auth, async fu => {
       if (!fu) return setUser(null)
       try { await finish({ uid: fu.uid, email: fu.email, name: fu.displayName || fu.email.split('@')[0] }) }
