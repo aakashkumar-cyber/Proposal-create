@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
+import Logo from '../components/Logo'
 import { useAuth } from '../lib/auth'
 
 function Network() {
@@ -29,7 +30,7 @@ export default function Login() {
       <div className="hero">
         <Network />
         <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
-          <div className="brand" style={{ color: '#fff' }}><div className="logo">{'⚡'}</div><div>IDCUBE<small>CLOUD ACCESS CONTROL</small></div></div>
+          <Logo height={52} chip />
           <h1>Build a cloud access control <b>proposal</b> in minutes.</h1>
           <p>Pick your premises, choose the controller, readers, enclosure and software, then send a Quotation, BOM and Final Proposal in one click.</p>
         </motion.div>

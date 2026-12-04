@@ -66,3 +66,5 @@ export const DOC_TYPES = {
   bom: { label: 'BOM', prices: false, terms: false },
   proposal: { label: 'Final Proposal', prices: true, terms: true },
 }
+
+export const SITE_URL = 'https://www.idcubesystems.com/in/en/'

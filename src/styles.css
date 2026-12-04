@@ -1,5 +1,5 @@
 :root {
-  --navy: #0b1b3a; --navy2: #14295a; --teal: #00a896; --teal2: #05d5bd; --amber: #ffb703; --coral: #ff5d73;
+  --orange: #f7992a; --navy: #0b1b3a; --navy2: #14295a; --teal: #00a896; --teal2: #05d5bd; --amber: #f7992a; --coral: #ff5d73;
   --bg: #f4f7fc; --card: #fff; --ink: #14213d; --mut: #6b7894; --line: #e2e8f3; --r: 18px;
   --sh: 0 8px 30px rgba(11, 27, 58, .08); --sh2: 0 14px 44px rgba(0, 168, 150, .22);
 }
@@ -20,7 +20,7 @@ h1, h2, h3 { margin: 0; letter-spacing: -.01em; }
 @keyframes float { 50% { transform: translate(60px, -50px) scale(1.15); } }
 
 /* ---------- top bar ---------- */
-.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 18px; padding: 12px 28px; background: rgba(255, 255, 255, .8); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 18px; padding: 12px 28px; background: #fff; border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; color: var(--navy); text-decoration: none; }
 .brand .logo { width: 36px; height: 36px; border-radius: 11px; background: linear-gradient(135deg, var(--navy), var(--teal)); display: grid; place-items: center; color: #fff; font-size: 18px; }
 .brand small { font-weight: 600; color: var(--teal); font-size: 12px; display: block; margin-top: -3px; letter-spacing: .08em; }
@@ -156,3 +156,10 @@ h1, h2, h3 { margin: 0; letter-spacing: -.01em; }
   .foot { padding: 10px 14px; }
 }
 @media print { .top, .foot, .noprint { display: none !important; } }
+
+/* ---------- logo ---------- */
+.logo-link { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; transition: transform .2s; }
+.logo-link:hover { transform: scale(1.04); }
+.logo-link img { display: block; width: auto; }
+.logo-link small { font-weight: 700; color: var(--orange); font-size: 11px; letter-spacing: .12em; border-left: 2px solid var(--line); padding-left: 12px; }
+.logo-link.chip-bg { background: #fff; padding: 10px 16px; border-radius: 14px; box-shadow: 0 6px 24px rgba(0, 0, 0, .18); }

@@ -1,4 +1,5 @@
-import { HashRouter, NavLink, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import Logo from './components/Logo'
+import { HashRouter, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import { AuthProvider, useAuth } from './lib/auth'
 import Login from './pages/Login'
@@ -15,7 +16,7 @@ function Shell() {
     <>
       {!live && <div className="banner noprint">Demo mode: data is stored only in this browser. Add Firebase keys to go live.</div>}
       <div className="top noprint">
-        <Link className="brand" to="/"><div className="logo">{'⚡'}</div><div>IDCUBE<small>CLOUD ACCESS CONTROL</small></div></Link>
+        <Logo height={38} tagline />
         <nav className="nav">
           <NavLink to="/" end>New proposal</NavLink>
           <NavLink to="/quotes">My proposals</NavLink>

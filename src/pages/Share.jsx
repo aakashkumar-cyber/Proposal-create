@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import Logo from '../components/Logo'
 import { DocTabs, Page, useToast } from '../components/ui'
 import { getQuote } from '../lib/db'
 import { unpackQuote } from '../lib/core'
@@ -17,7 +18,7 @@ export default function Share() {
   if (!q) return <Page><div className="card empty">This link is invalid or has been removed.</div></Page>
   return (
     <>
-      <div className="top"><div className="brand"><div className="logo">{'⚡'}</div><div>IDCUBE<small>CLOUD ACCESS CONTROL</small></div></div></div>
+      <div className="top"><Logo height={38} tagline /></div>
       <Page>
         <DocTabs q={q} link={location.href} toast={toast} showShare={false} />
         {node}

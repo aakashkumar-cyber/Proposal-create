@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { animate, motion } from 'framer-motion'
 import { docModel, downloadDocx, downloadPdf, fileName, pdfBlob, rowsOf, tableHeads, totalsRows } from '../lib/docs'
+import Logo from './Logo'
 import { DOC_TYPES, inr } from '../lib/core'
 
 export function AnimatedNumber({ value }) {
@@ -31,7 +32,7 @@ export function Paper({ m }) {
   return (
     <div className="paper">
       <div className="ph">
-        <div><b>IDCUBE</b><div style={{ fontSize: 12, opacity: .8 }}>Cloud Based Access Control</div></div>
+        <div className="row" style={{ gap: 14 }}><Logo height={42} chip /><span style={{ fontSize: 12, opacity: .85 }}>Cloud Based Access Control</span></div>
         <h2>{m.title.toUpperCase()}</h2>
       </div>
       <div className="pb">

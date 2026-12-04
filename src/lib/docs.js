@@ -1,8 +1,12 @@
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
-import { AlignmentType, BorderStyle, Document, HeadingLevel, Packer, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, WidthType } from 'docx'
+import { AlignmentType, BorderStyle, Document, ExternalHyperlink, HeadingLevel, ImageRun, Packer, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, WidthType } from 'docx'
 import { saveAs } from 'file-saver'
-import { DOC_TYPES, consolidated, inr, totals } from './core'
+import logoUrl from '../assets/idcube-logo.png?inline'
+import { DOC_TYPES, SITE_URL, consolidated, inr, totals } from './core'
+
+const LOGO_RATIO = 1257 / 430 // width / height of the logo image
+const logoBytes = () => Uint8Array.from(atob(logoUrl.split(',')[1]), c => c.charCodeAt(0))
 
 const NAVY = [11, 27, 58]
 const TEAL = [0, 168, 150]
@@ -47,8 +51,11 @@ export function makePdf(m) {
   const H = d.internal.pageSize.getHeight()
   d.setFillColor(...NAVY); d.rect(0, 0, W, 78, 'F')
   d.setFillColor(...TEAL); d.rect(0, 78, W, 4, 'F')
-  d.setTextColor(255); d.setFont('helvetica', 'bold'); d.setFontSize(22); d.text('IDCUBE', 40, 42)
-  d.setFont('helvetica', 'normal'); d.setFontSize(9); d.text('Identification Systems  |  Cloud Based Access Control', 40, 60)
+  const lh = 44, lw = lh * LOGO_RATIO
+  d.setFillColor(255, 255, 255); d.roundedRect(34, 17, lw + 20, lh + 12, 8, 8, 'F')
+  d.addImage(logoUrl, 'PNG', 44, 23, lw, lh)
+  d.link(34, 17, lw + 20, lh + 12, { url: SITE_URL })
+  d.setTextColor(255); d.setFont('helvetica', 'normal'); d.setFontSize(9); d.text('Cloud Based Access Control', 34 + lw + 34, 49)
   d.setFontSize(18); d.setFont('helvetica', 'bold'); d.text(m.title.toUpperCase(), W - 40, 48, { align: 'right' })
   let y = 108
   d.setTextColor(40)
@@ -136,7 +143,7 @@ function wordTable(m, lines, head) {
 
 export async function downloadDocx(m) {
   const kids = [
-    new Paragraph({ children: [new TextRun({ text: 'IDCUBE', bold: true, size: 44, color: '0B1B3A' })] }),
+    new Paragraph({ children: [new ExternalHyperlink({ link: SITE_URL, children: [new ImageRun({ type: 'png', data: logoBytes(), transformation: { width: 150, height: Math.round(150 / LOGO_RATIO) }, altText: { name: 'IDCUBE', title: 'IDCUBE', description: 'IDCUBE logo' } })] })] }),
     new Paragraph({ spacing: { after: 200 }, children: [new TextRun({ text: 'Cloud Based Access Control', color: '00A896', size: 22 })] }),
     new Paragraph({ heading: HeadingLevel.HEADING_1, spacing: { after: 160 }, children: [new TextRun({ text: m.title.toUpperCase(), color: '0B1B3A' })] }),
     new Table({
