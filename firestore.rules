@@ -2,8 +2,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // EDIT: master emails (same as VITE_MASTER_IDCUBE / VITE_MASTER_SI) and the IDCUBE email domain
-    function idcMaster() { return request.auth != null && request.auth.token.email == 'idcube.master@idcubesystems.com'; }
-    function siMaster()  { return request.auth != null && request.auth.token.email == 'si.master@example.com'; }
+    function idcMaster() { return request.auth != null && request.auth.token.email == 'aakash.kumar@idcubesystems.com'; }
+    function siMaster()  { return request.auth != null && request.auth.token.email == 'no-si-master@invalid.example'; }
     function signed() { return request.auth != null; }
     function idcEmail(e) { return e.matches('.*@idcubesystems[.]com'); }
 
