@@ -5,7 +5,7 @@
  *        into the VITE_SHEET_WEBHOOK secret / .env value.
  */
 function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  var sheet = SpreadsheetApp.openById('1tLj2b2qMeT9uJQnL4v-b8Mfhn8rnMFYwJt_webWmKhI').getSheets()[0];
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(['Time', 'Email', 'Name', 'User type', 'IDCUBE sales contact', 'Sign-in method']);
     sheet.setFrozenRows(1);
