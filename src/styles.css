@@ -103,7 +103,7 @@ h1, h2, h3 { margin: 0; letter-spacing: -.01em; }
 .sec-h h3 { font-size: 20px; color: var(--navy); }
 .sec-h .tag { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px; background: #ffe9b0; color: #7a5200; }
 .sub-h { font-weight: 700; color: var(--teal); margin: 14px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
-.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 14px; }
 .item { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 16px; text-align: left; transition: border-color .2s, box-shadow .2s, background .2s; cursor: pointer; }
 .item:hover { border-color: #b7e6e0; box-shadow: var(--sh); }
 .item.sel { border-color: var(--teal); background: linear-gradient(180deg, #f0fdfb, #fff); box-shadow: var(--sh2); }
@@ -150,7 +150,7 @@ h1, h2, h3 { margin: 0; letter-spacing: -.01em; }
 @media (max-width: 860px) {
   .login { grid-template-columns: 1fr; } .hero { padding: 36px 24px; min-height: 300px; } .net { width: 280px; }
   .choices, .grid2, .meta { grid-template-columns: 1fr; }
-  .build { grid-template-columns: 1fr; } .side { position: static; }
+  .build { grid-template-columns: minmax(0, 1fr); } .side { position: static; }
   .top { padding: 10px 14px; flex-wrap: wrap; } .nav { margin-left: 0; order: 3; width: 100%; overflow-x: auto; }
   .page { padding: 20px 14px 130px; } .paper .pb { padding: 16px; overflow-x: auto; }
   .foot { padding: 10px 14px; }

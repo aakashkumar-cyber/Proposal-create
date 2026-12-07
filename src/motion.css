@@ -92,3 +92,60 @@ h1, h2, h3 { letter-spacing: -.02em; }
 
 .selall { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 13px; }
 @media (max-width: 560px) { .selall .muted { display: none; } }
+
+/* ===== Phone & tablet ===== */
+@media (max-width: 860px) {
+  .hero { min-height: 0; padding: 32px 22px 44px; }
+  .scene { opacity: .55; right: -120px; bottom: -120px; }
+  .top { gap: 8px 12px; padding: 8px 14px; }
+  .top .logo-link small { display: none; }
+  .who { gap: 8px; }
+  .who .muted { display: none; }
+  .nav { margin-left: 0; order: 3; width: 100%; gap: 6px; padding-bottom: 2px; }
+  .nav a { padding: 7px 12px; white-space: nowrap; font-size: 14px; }
+  .paper .ph { padding: 16px 18px; gap: 10px; flex-wrap: wrap; }
+  .paper .ph h2 { font-size: 17px; }
+  .meta span { width: 130px; }
+  .paper .pb { overflow-x: auto; }
+  .paper .tbl { min-width: 560px; }
+  .totbox { width: 100%; }
+  .qcard { flex-wrap: wrap; gap: 8px 14px; }
+  .qcard .tot { margin-left: 0; width: 100%; }
+  .tabs { gap: 6px; }
+  .tab { padding: 8px 13px; font-size: 14px; }
+  .foot .btn { white-space: nowrap; padding: 10px 14px; }
+}
+@media (max-width: 640px) {
+  .scene { display: none; }
+  .hero h1 { font-size: 30px; margin-top: 18px; }
+  .hero p { font-size: 15px; max-width: none; }
+  .loginform { padding: 18px 14px 28px; }
+  .start p { font-size: 16px; margin-bottom: 24px; }
+  .choice { padding: 24px; }
+  .choice .ico { width: 64px; height: 64px; }
+  .stepper { gap: 6px; margin-bottom: 18px; }
+  .step { font-size: 0; gap: 0; }
+  .step b { font-size: 14px; }
+  .step.on { font-size: 14px; gap: 8px; }
+  .step + .step::before { width: 18px; margin-right: 6px; }
+  .foot { gap: 8px; }
+  .foot > div { font-size: 12px; }
+  .foot > div span { font-size: 16px !important; }
+  .sec-h { flex-wrap: wrap; }
+  .selall { width: 100%; margin-left: 0; justify-content: space-between; }
+  .selall .muted { display: inline; }
+  .sidetot { font-size: 26px; }
+  .toast { max-width: 90vw; text-align: center; bottom: 96px; }
+  .modal .card { padding: 18px; }
+}
+@media (hover: none) {
+  .item:hover, .qcard:hover, .logo-link:hover { transform: none; }
+}
+
+/* progress panel on top of the item list, compact, on phones and tablets */
+@media (max-width: 860px) {
+  .build > .side { order: -1; margin-bottom: 4px; }
+  .build > .side > p { display: none; }
+  .build > .side .checks { grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 8px 0; }
+  .build > .side .ringwrap { margin: 0 0 4px; }
+}
