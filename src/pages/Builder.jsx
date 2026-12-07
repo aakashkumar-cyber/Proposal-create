@@ -178,6 +178,11 @@ function Catalogue({ items, fac, setFac }) {
     const rest = fac.lines.filter(l => l.id !== it.id)
     setFac({ lines: n > 0 ? [...rest, lineFromItem(it, n)] : rest })
   }
+  // select / clear a whole list of items at once (keeps quantities already chosen)
+  const setMany = (list, on) => {
+    const ids = new Set(list.map(i => i.id))
+    setFac({ lines: on ? [...fac.lines, ...list.filter(i => !qty(i.id)).map(i => lineFromItem(i, 1))] : fac.lines.filter(l => !ids.has(l.id)) })
+  }
   const groups = useMemo(() => {
     const order = [...CORE_GROUPS]
     const map = {}
@@ -193,6 +198,7 @@ function Catalogue({ items, fac, setFac }) {
         <h3>{g.type === 'Software' ? 'Software' : g.group}</h3>
         <span className="tag">{g.type}</span>
         {CORE_GROUPS.includes(g.group) && <span className="muted" style={{ fontSize: 13 }}>needed for every solution</span>}
+        {g.type === 'Software' && <SelectAll list={Object.values(g.subs).flat()} qty={qty} setMany={setMany} />}
       </div>
       {Object.entries(g.subs).map(([sub, list]) => (
         <div key={sub}>
@@ -226,4 +232,17 @@ function Catalogue({ items, fac, setFac }) {
       ))}
     </motion.div>
   ))
+}
+
+function SelectAll({ list, qty, setMany }) {
+  const n = list.filter(i => qty(i.id) > 0).length
+  const all = n === list.length
+  return (
+    <div className="selall">
+      <span className="muted">{n} of {list.length} selected</span>
+      <motion.button className={'btn sm ' + (all ? 'ghost' : 'go')} whileTap={{ scale: .94 }} onClick={() => setMany(list, !all)}>
+        {all ? '✕ Clear all' : '✓ Select all software'}
+      </motion.button>
+    </div>
+  )
 }
