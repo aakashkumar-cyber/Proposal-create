@@ -3,9 +3,10 @@ import autoTable from 'jspdf-autotable'
 import { AlignmentType, BorderStyle, Document, ExternalHyperlink, HeadingLevel, ImageRun, Packer, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, WidthType } from 'docx'
 import { saveAs } from 'file-saver'
 import logoUrl from '../assets/idcube-logo.png?inline'
+import logoDark from '../assets/idcube-logo-dark.png?inline'
 import { DOC_TYPES, SITE_URL, consolidated, inr, totals } from './core'
 
-const LOGO_RATIO = 1257 / 430 // width / height of the logo image
+const LOGO_RATIO = 744 / 261 // width / height of the logo image
 const logoBytes = () => Uint8Array.from(atob(logoUrl.split(',')[1]), c => c.charCodeAt(0))
 
 const NAVY = [11, 27, 58]
@@ -52,10 +53,9 @@ export function makePdf(m) {
   d.setFillColor(...NAVY); d.rect(0, 0, W, 78, 'F')
   d.setFillColor(...TEAL); d.rect(0, 78, W, 4, 'F')
   const lh = 44, lw = lh * LOGO_RATIO
-  d.setFillColor(255, 255, 255); d.roundedRect(34, 17, lw + 20, lh + 12, 8, 8, 'F')
-  d.addImage(logoUrl, 'PNG', 44, 23, lw, lh)
-  d.link(34, 17, lw + 20, lh + 12, { url: SITE_URL })
-  d.setTextColor(255); d.setFont('helvetica', 'normal'); d.setFontSize(9); d.text('Cloud Based Access Control', 34 + lw + 34, 49)
+  d.addImage(logoDark, 'PNG', 40, 17, lw, lh)
+  d.link(40, 17, lw, lh, { url: SITE_URL })
+  d.setTextColor(255); d.setFont('helvetica', 'normal'); d.setFontSize(9); d.text('Cloud Based Access Control', 40 + lw + 18, 49)
   d.setFontSize(18); d.setFont('helvetica', 'bold'); d.text(m.title.toUpperCase(), W - 40, 48, { align: 'right' })
   let y = 108
   d.setTextColor(40)

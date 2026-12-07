@@ -34,7 +34,7 @@ export function Paper({ m }) {
   return (
     <div className="paper">
       <div className="ph">
-        <div className="row" style={{ gap: 14 }}><Logo height={42} chip /><span style={{ fontSize: 12, opacity: .85 }}>Cloud Based Access Control</span></div>
+        <div className="row" style={{ gap: 14 }}><Logo height={46} dark /><span style={{ fontSize: 12, opacity: .85 }}>Cloud Based Access Control</span></div>
         <h2>{m.title.toUpperCase()}</h2>
       </div>
       <div className="pb">

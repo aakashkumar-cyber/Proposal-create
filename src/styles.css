@@ -162,4 +162,3 @@ h1, h2, h3 { margin: 0; letter-spacing: -.01em; }
 .logo-link:hover { transform: scale(1.04); }
 .logo-link img { display: block; width: auto; }
 .logo-link small { font-weight: 700; color: var(--orange); font-size: 11px; letter-spacing: .12em; border-left: 2px solid var(--line); padding-left: 12px; }
-.logo-link.chip-bg { background: #fff; padding: 10px 16px; border-radius: 14px; box-shadow: 0 6px 24px rgba(0, 0, 0, .18); }

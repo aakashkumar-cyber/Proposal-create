@@ -28,7 +28,7 @@ export default function Login() {
         <Network dark absolute />
         <HeroScene />
         <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
-          <Logo height={52} chip />
+          <Logo height={70} dark />
           <h1>Build a cloud access control <Rotator /> in minutes.</h1>
           <p>Pick your premises, choose the controller, readers, enclosure and software, then send a Quotation, BOM and Final Proposal in one click.</p>
         </motion.div>
