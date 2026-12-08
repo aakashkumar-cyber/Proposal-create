@@ -77,7 +77,7 @@ export const shareUrl = (q, remote) =>
 export const DOC_TYPES = {
   quotation: { label: 'Quotation', prices: true, terms: false },
   bom: { label: 'BOM', prices: false, terms: false },
-  proposal: { label: 'Final Proposal', prices: true, terms: true },
+  proposal: { label: 'Proposal', prices: true, terms: true },
 }
 
 export const SITE_URL = 'https://www.idcubesystems.com/in/en/'

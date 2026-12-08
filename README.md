@@ -1,6 +1,6 @@
 # IDCUBE Cloud Access Control - Proposal Builder
 
-React + Vite + Firebase (Auth + Firestore). Creates Quotation, BOM (quantities only) and Final Proposal (items, prices, T&C).
+React + Vite + Firebase (Auth + Firestore). Creates Quotation, BOM (quantities only) and Proposal (items, prices, T&C).
 
 ## Run
     npm install

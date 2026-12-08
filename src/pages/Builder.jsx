@@ -204,8 +204,8 @@ function Catalogue({ items, fac, setFac }) {
         {g.type === 'Software' && <SelectAll list={Object.values(g.subs).flat()} qty={qty} setMany={setMany} />}
       </div>
       {Object.entries(g.subs).map(([sub, list]) => (
-        <div key={sub}>
-          {sub !== g.group && sub && <div className="sub-h">{sub}</div>}
+        <div key={sub} className={sub !== g.group && sub ? 'family' : ''}>
+          {sub !== g.group && sub && <div className="sub-h"><span>{sub}</span><em>{list.length} {list.length === 1 ? 'option' : 'options'}</em></div>}
           <div className="items">
             {list.map(it => {
               const n = qty(it.id)
@@ -217,7 +217,7 @@ function Catalogue({ items, fac, setFac }) {
                   </div>
                   <AnimatePresence>
                     {n > 0 && (
-                      <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ overflow: 'hidden' }}>
+                      <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ overflow: 'hidden' }} className="xp">
                         {it.description && <div className="desc">{it.description}</div>}
                         <div className="row" style={{ justifyContent: 'space-between' }}>
                           <label className="disc" onClick={e => e.stopPropagation()}>Discount %

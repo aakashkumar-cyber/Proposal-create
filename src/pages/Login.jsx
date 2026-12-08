@@ -5,7 +5,7 @@ import HeroScene from '../components/HeroScene'
 import Logo from '../components/Logo'
 import { useAuth } from '../lib/auth'
 
-const WORDS = ['Quotation', 'BOM', 'Final Proposal']
+const WORDS = ['Quotation', 'BOM', 'Proposal']
 function Rotator() {
   const [i, setI] = useState(0)
   useEffect(() => { const t = setInterval(() => setI(v => (v + 1) % WORDS.length), 2200); return () => clearInterval(t) }, [])
@@ -30,7 +30,7 @@ export default function Login() {
         <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
           <Logo height={70} dark />
           <h1>Build a cloud access control <Rotator /> in minutes.</h1>
-          <p>Pick your premises, choose the controller, readers, enclosure and software, then send a Quotation, BOM and Final Proposal in one click.</p>
+          <p>Pick your premises, choose the controller, readers, enclosure and software, then send a Quotation, BOM and Proposal in one click.</p>
         </motion.div>
       </div>
       <div className="loginform">
