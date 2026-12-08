@@ -156,3 +156,8 @@ h1, h2, h3 { letter-spacing: -.02em; }
 .disc { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--navy2); }
 .disc input { width: 76px; padding: 6px 8px; border-radius: 9px; border: 1.5px solid var(--line); text-align: right; outline: none; }
 .disc input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(247, 153, 42, .2); }
+
+/* typeable quantity */
+.qty .qin { width: 56px; height: 32px; border: 0; background: transparent; text-align: center; font: 800 16px var(--display); color: var(--navy); outline: none; border-radius: 8px; padding: 0; }
+.qty .qin:focus { background: #fff3e0; box-shadow: 0 0 0 2px var(--orange); }
+.qty { align-items: center; }

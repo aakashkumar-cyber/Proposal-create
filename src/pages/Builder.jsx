@@ -226,7 +226,7 @@ function Catalogue({ items, fac, setFac }) {
                         </div>
                         <div className="row" style={{ justifyContent: 'space-between' }}>
                           <div className="qty" onClick={e => e.stopPropagation()}>
-                            <button onClick={() => setQty(it, n - 1)}>{'−'}</button><span>{n}</span><button onClick={() => setQty(it, n + 1)}>+</button>
+                            <button onClick={() => setQty(it, n - 1)}>{'−'}</button><QtyInput value={n} onCommit={v => setQty(it, v)} /><button onClick={() => setQty(it, n + 1)}>+</button>
                           </div>
                           <button className="btn danger sm" style={{ marginTop: 10 }} onClick={e => { e.stopPropagation(); setQty(it, 0) }}>Remove</button>
                         </div>
@@ -253,5 +253,22 @@ function SelectAll({ list, qty, setMany }) {
         {all ? '✕ Clear all' : '✓ Select all software'}
       </motion.button>
     </div>
+  )
+}
+
+// Quantity you can type into (1 to 9999). While typing, any digits are allowed; on leaving the field an invalid value snaps back.
+function QtyInput({ value, onCommit }) {
+  const [text, setText] = useState(String(value))
+  useEffect(() => { setText(String(value)) }, [value]) // follow the + / - buttons
+  const change = e => {
+    const t = e.target.value.replace(/\D/g, '').slice(0, 4)
+    setText(t)
+    const v = parseInt(t, 10)
+    if (v >= 1) onCommit(v)
+  }
+  return (
+    <input className="qin" inputMode="numeric" aria-label="Quantity" value={text} onChange={change}
+      onFocus={e => e.target.select()} onBlur={() => setText(String(value))}
+      onKeyDown={e => e.key === 'Enter' && e.target.blur()} />
   )
 }
