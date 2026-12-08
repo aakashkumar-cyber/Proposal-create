@@ -149,3 +149,10 @@ h1, h2, h3 { letter-spacing: -.02em; }
   .build > .side .checks { grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 8px 0; }
   .build > .side .ringwrap { margin: 0 0 4px; }
 }
+
+/* discount display on item cards */
+.item .pr .was { color: var(--mut); font-weight: 600; font-size: 13px; }
+.item .pr .off { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: #e0f7f4; color: #00796b; font-size: 11px; font-weight: 800; }
+.disc { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 700; color: var(--navy2); }
+.disc input { width: 76px; padding: 6px 8px; border-radius: 9px; border: 1.5px solid var(--line); text-align: right; outline: none; }
+.disc input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(247, 153, 42, .2); }

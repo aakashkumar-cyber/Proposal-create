@@ -70,10 +70,10 @@ function Tbl({ m, lines }) {
   const h = tableHeads(m)
   return (
     <table className="tbl">
-      <thead><tr>{h.map((x, i) => <th key={x} className={m.prices ? (i >= 5 ? 'r' : i === 4 ? 'c' : '') : i === 4 ? 'c' : ''}>{x}</th>)}</tr></thead>
+      <thead><tr>{h.map((x, i) => <th key={x} className={m.prices ? (i >= 4 ? 'r' : i === 3 ? 'c' : '') : i === 3 ? 'c' : ''}>{x}</th>)}</tr></thead>
       <tbody>
         {rowsOf(m, lines, false).map((r, ri) => (
-          <motion.tr key={ri} initial={{ opacity: 0, x: -18 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + ri * 0.05, duration: .35 }}>{r.map((c, i) => <td key={i} className={m.prices ? (i >= 5 ? 'r' : i === 4 ? 'c' : '') : i === 4 ? 'c' : ''}>{c}</td>)}</motion.tr>
+          <motion.tr key={ri} initial={{ opacity: 0, x: -18 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + ri * 0.05, duration: .35 }}>{r.map((c, i) => <td key={i} className={m.prices ? (i >= 4 ? 'r' : i === 3 ? 'c' : '') : i === 3 ? 'c' : ''}>{c}</td>)}</motion.tr>
         ))}
         {!lines.length && <tr><td colSpan={h.length} className="muted c">No items selected</td></tr>}
       </tbody>

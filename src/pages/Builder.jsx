@@ -176,8 +176,11 @@ function Catalogue({ items, fac, setFac }) {
   const qty = id => fac.lines.find(l => l.id === id)?.qty || 0
   const setQty = (it, n) => {
     const rest = fac.lines.filter(l => l.id !== it.id)
-    setFac({ lines: n > 0 ? [...rest, lineFromItem(it, n)] : rest })
+    const old = fac.lines.find(l => l.id === it.id)
+    setFac({ lines: n > 0 ? [...rest, { ...lineFromItem(it, n), discount: old ? old.discount : it.discount || 0 }] : rest })
   }
+  const discOf = it => fac.lines.find(l => l.id === it.id)?.discount ?? it.discount ?? 0
+  const setDisc = (it, d) => setFac({ lines: fac.lines.map(l => (l.id === it.id ? { ...l, discount: Math.min(100, Math.max(0, Number(d) || 0)) } : l)) })
   // select / clear a whole list of items at once (keeps quantities already chosen)
   const setMany = (list, on) => {
     const ids = new Set(list.map(i => i.id))
@@ -209,12 +212,18 @@ function Catalogue({ items, fac, setFac }) {
               return (
                 <motion.div layout key={it.id} className={'item ' + (n ? 'sel' : '')} whileTap={{ scale: 0.98 }} onClick={() => !n && setQty(it, 1)}>
                   <div className="nm"><span>{it.name}</span>{n > 0 && <motion.span className="tick" initial={{ scale: 0 }} animate={{ scale: 1 }}>{'✓'}</motion.span>}</div>
-                  {it.code && <div className="cd">{it.code}</div>}
-                  <div className="pr">{inr(it.price)}</div>
+                  <div className="pr">
+                    {discOf(it) > 0 ? <><s className="was">{inr(it.price)}</s> {inr(it.price * (1 - discOf(it) / 100))} <span className="off">{discOf(it)}% off</span></> : inr(it.price)}
+                  </div>
                   <AnimatePresence>
                     {n > 0 && (
                       <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ overflow: 'hidden' }}>
                         {it.description && <div className="desc">{it.description}</div>}
+                        <div className="row" style={{ justifyContent: 'space-between' }}>
+                          <label className="disc" onClick={e => e.stopPropagation()}>Discount %
+                            <input type="number" min="0" max="100" step="0.5" value={discOf(it)} onChange={e => setDisc(it, e.target.value)} />
+                          </label>
+                        </div>
                         <div className="row" style={{ justifyContent: 'space-between' }}>
                           <div className="qty" onClick={e => e.stopPropagation()}>
                             <button onClick={() => setQty(it, n - 1)}>{'−'}</button><span>{n}</span><button onClick={() => setQty(it, n + 1)}>+</button>

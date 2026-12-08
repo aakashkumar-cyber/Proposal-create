@@ -4,7 +4,7 @@ import { AlignmentType, BorderStyle, Document, ExternalHyperlink, HeadingLevel, 
 import { saveAs } from 'file-saver'
 import logoUrl from '../assets/idcube-logo.png?inline'
 import logoDark from '../assets/idcube-logo-dark.png?inline'
-import { DOC_TYPES, SITE_URL, consolidated, inr, totals } from './core'
+import { DOC_TYPES, SITE_URL, consolidated, inr, lineNet, totals } from './core'
 
 const LOGO_RATIO = 744 / 261 // width / height of the logo image
 const logoBytes = () => Uint8Array.from(atob(logoUrl.split(',')[1]), c => c.charCodeAt(0))
@@ -31,17 +31,20 @@ export function docModel(q, type) {
   return { ...t, title: t.label, ref: q.ref, meta, sections, T, q, summary: consolidated(q), partyLabel }
 }
 
-const heads = m => (m.prices ? ['#', 'Item', 'Code', 'Type', 'Qty', 'Unit price', 'Amount'] : ['#', 'Item', 'Code', 'Type', 'Qty'])
+const heads = m => (m.prices ? ['#', 'Item', 'Type', 'Qty', 'Unit price', 'Disc.', 'Amount'] : ['#', 'Item', 'Type', 'Qty'])
+const pct = d => (d ? d + '%' : '-')
 export const rowsOf = (m, lines, pdf) =>
   lines.map((l, i) => (m.prices
-    ? [i + 1, l.name, l.code || '-', l.type, l.qty, inr(l.price, pdf), inr(l.price * l.qty, pdf)]
-    : [i + 1, l.name, l.code || '-', l.type, l.qty]))
+    ? [i + 1, l.name, l.type, l.qty, inr(l.price, pdf), pct(l.discount), inr(lineNet(l), pdf)]
+    : [i + 1, l.name, l.type, l.qty]))
 export const tableHeads = heads
 
 export function totalsRows(m, pdf) {
   const { T, q } = m
-  const r = [['Sub-total', inr(T.subtotal, pdf)]]
-  if (q.discount) r.push([`Discount (${q.discount}%)`, '- ' + inr(T.discount, pdf)])
+  const r = []
+  if (T.itemDiscount > 0.004) r.push(['List total', inr(T.gross, pdf)], ['Item discounts', '- ' + inr(T.itemDiscount, pdf)])
+  r.push([T.itemDiscount > 0.004 ? 'Net total' : 'Sub-total', inr(T.subtotal, pdf)])
+  if (q.discount) r.push([`Additional discount (${q.discount}%)`, '- ' + inr(T.discount, pdf)])
   r.push([`GST (${q.gst}%)`, inr(T.gst, pdf)], ['Grand total', inr(T.total, pdf)])
   return r
 }
@@ -66,8 +69,8 @@ export function makePdf(m) {
   })
   y = d.lastAutoTable.finalY + 14
   const cs = m.prices
-    ? { 0: { cellWidth: 24 }, 2: { cellWidth: 80 }, 3: { cellWidth: 55 }, 4: { halign: 'center', cellWidth: 32 }, 5: { halign: 'right', cellWidth: 62 }, 6: { halign: 'right', cellWidth: 70 } }
-    : { 0: { cellWidth: 30 }, 4: { halign: 'center', cellWidth: 50 } }
+    ? { 0: { cellWidth: 24 }, 2: { cellWidth: 56 }, 3: { halign: 'center', cellWidth: 32 }, 4: { halign: 'right', cellWidth: 70 }, 5: { halign: 'right', cellWidth: 42 }, 6: { halign: 'right', cellWidth: 76 } }
+    : { 0: { cellWidth: 30 }, 2: { cellWidth: 80 }, 3: { halign: 'center', cellWidth: 50 } }
   m.sections.forEach(s => {
     if (s.name) { d.setFont('helvetica', 'bold'); d.setFontSize(12); d.setTextColor(...NAVY); d.text(s.name, 40, y + 4); y += 10 }
     autoTable(d, {
@@ -84,7 +87,7 @@ export function makePdf(m) {
   if (m.sections.length > 1 && !m.prices) {
     d.setFont('helvetica', 'bold'); d.setFontSize(12); d.setTextColor(...NAVY); d.text('Consolidated quantities (all facilities)', 40, y + 4)
     autoTable(d, {
-      startY: y + 12, head: [['#', 'Item', 'Code', 'Type', 'Qty']], body: rowsOf(m, m.summary, true),
+      startY: y + 12, head: [['#', 'Item', 'Type', 'Qty']], body: rowsOf(m, m.summary, true),
       headStyles: { fillColor: TEAL }, styles: { fontSize: 9, cellPadding: 5 }, columnStyles: cs, margin: { left: 40, right: 40 },
     })
     y = d.lastAutoTable.finalY + 14
@@ -128,14 +131,14 @@ const cell = (text, o = {}) =>
   })
 
 function wordTable(m, lines, head) {
-  const widths = m.prices ? [5, 33, 15, 10, 7, 14, 16] : [8, 52, 20, 12, 8]
-  const right = i => m.prices && i >= 5
+  const widths = m.prices ? [5, 36, 12, 7, 16, 9, 15] : [8, 62, 18, 12]
+  const right = i => m.prices && i >= 4
   return new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
     rows: [
       new TableRow({ tableHeader: true, children: head.map((h, i) => cell(h, { fill: '0B1B3A', color: 'FFFFFF', bold: true, w: widths[i], right: right(i) })) }),
       ...rowsOf(m, lines, false).map((r, ri) => new TableRow({
-        children: r.map((c, i) => cell(c, { w: widths[i], right: right(i), center: i === 4, fill: ri % 2 ? 'F3F7FC' : undefined })),
+        children: r.map((c, i) => cell(c, { w: widths[i], right: right(i), center: i === 3, fill: ri % 2 ? 'F3F7FC' : undefined })),
       })),
     ],
   })

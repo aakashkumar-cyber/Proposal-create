@@ -1,11 +1,17 @@
 import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, where } from 'firebase/firestore'
 import { fs, live } from './firebase'
-import { defaultCatalogue, ls } from './core'
+import { CATALOGUE_VERSION, defaultCatalogue, ls } from './core'
 
+// A stored catalogue from an older structure is replaced by the built-in list (terms/GST are kept).
+const current = c => {
+  if (c && c.version === CATALOGUE_VERSION) return c
+  const d = defaultCatalogue()
+  return c ? { ...d, terms: c.terms?.length ? c.terms : d.terms, gst: c.gst ?? d.gst } : d
+}
 export async function getCatalogue() {
-  if (!live) return ls.get('catalogue', null) || defaultCatalogue()
+  if (!live) return current(ls.get('catalogue', null))
   const s = await getDoc(doc(fs, 'config', 'catalogue'))
-  return s.exists() ? s.data() : defaultCatalogue()
+  return current(s.exists() ? s.data() : null)
 }
 export async function saveCatalogue(c) {
   if (!live) return ls.set('catalogue', c)

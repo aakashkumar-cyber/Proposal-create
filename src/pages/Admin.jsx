@@ -22,11 +22,27 @@ export default function Admin() {
     if (!f) return
     const wb = read(await f.arrayBuffer())
     const rows = utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' })
-    const hi = rows.findIndex(r => r.map(c => String(c).toLowerCase()).includes('heading'))
-    if (hi < 0) return toast('Could not find the header row (Sr No, Type, Heading, Sub-Heading, Name, Price, Description, Code)')
-    const items = rows.slice(hi + 1).filter(r => r[4]).map((r, i) => ({
-      id: 'i' + (i + 1), type: fix(r[1]), group: fix(r[2]), sub: fix(r[3]), name: fix(r[4]), price: Number(r[5]) || 0, description: na(r[6]), code: na(r[7]),
-    }))
+    const norm = c => String(c).trim().toLowerCase()
+    const hi = rows.findIndex(r => r.map(norm).includes('heading') && r.map(norm).some(c => c === 'item code' || c === 'name' || c === 'item name'))
+    if (hi < 0) return toast('Could not find the header row (Sr No, Heading, Sub-Heading, Item Name, Item Code, Price, Description, Discount)')
+    const H = rows[hi].map(norm)
+    const c = (...names) => { for (const n of names) { const k = H.indexOf(n); if (k >= 0) return k } return -1 }
+    // new layout: Heading = Hardware/Software, Sub-Heading = group, Item Name = family, Item Code = model.  Old layout has a Type column.
+    const oldLayout = H.includes('type')
+    const col = oldLayout
+      ? { type: c('type'), group: c('heading'), sub: c('sub-heading'), name: c('name', 'item name') }
+      : { type: c('heading'), group: c('sub-heading'), sub: c('item name'), name: c('item code') }
+    const pr = c('price'), ds = c('description'), dc = c('discount', 'discount %', 'disc', 'disc %')
+    const items = []
+    const seen = {}
+    rows.slice(hi + 1).filter(r => r[col.name]).forEach(r => {
+      const name = fix(r[col.name])
+      let id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'item'
+      seen[id] = (seen[id] || 0) + 1
+      if (seen[id] > 1) id += '-' + seen[id]
+      items.push({ id, type: fix(r[col.type]), group: fix(r[col.group]), sub: fix(r[col.sub]) || fix(r[col.group]), name, price: Number(r[pr]) || 0,
+        discount: dc >= 0 ? Math.min(100, Math.max(0, Number(String(r[dc]).replace('%', '')) || 0)) : 0, description: ds >= 0 ? na(r[ds]) : '' })
+    })
     const next = { ...cat, items }
     await saveCatalogue(next); setCat(next); toast(`Imported ${items.length} items`)
     e.target.value = ''
@@ -61,13 +77,14 @@ export default function Admin() {
           </div>
           <div style={{ overflowX: 'auto', marginTop: 16 }}>
             <table className="tbl">
-              <thead><tr><th>Type</th><th>Heading</th><th>Name</th><th>Code</th><th>Description</th><th className="r">Price</th></tr></thead>
+              <thead><tr><th>Type</th><th>Heading</th><th>Name</th><th>Description</th><th className="r">Price</th><th className="r">Discount %</th></tr></thead>
               <tbody>
                 {cat.items.map(i => (
                   <tr key={i.id}>
-                    <td>{i.type}</td><td>{i.group}{i.sub !== i.group ? ' / ' + i.sub : ''}</td><td>{i.name}</td><td>{i.code}</td>
+                    <td>{i.type}</td><td>{i.group}{i.sub !== i.group ? ' / ' + i.sub : ''}</td><td>{i.name}</td>
                     <td><input style={{ width: 240, padding: 6, border: '1px solid var(--line)', borderRadius: 8 }} value={i.description} onChange={e => upd(i.id, { description: e.target.value })} /></td>
                     <td className="r"><input type="number" style={{ width: 100, padding: 6, border: '1px solid var(--line)', borderRadius: 8, textAlign: 'right' }} value={i.price} onChange={e => upd(i.id, { price: +e.target.value })} title={inr(i.price)} /></td>
+                    <td className="r"><input type="number" min="0" max="100" step="0.5" style={{ width: 80, padding: 6, border: '1px solid var(--line)', borderRadius: 8, textAlign: 'right' }} value={i.discount || 0} onChange={e => upd(i.id, { discount: Math.min(100, Math.max(0, +e.target.value)) })} /></td>
                   </tr>
                 ))}
               </tbody>

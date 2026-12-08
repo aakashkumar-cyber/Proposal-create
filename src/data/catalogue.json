@@ -1,302 +1,372 @@
 [
  {
-  "id": "i1",
+  "id": "openhex-x44",
   "type": "Hardware",
   "group": "Controller",
   "sub": "Controller",
-  "name": "Openhex 44",
+  "name": "OpenHEX X44",
   "price": 1000,
-  "description": "",
-  "code": ""
+  "discount": 0,
+  "description": "Cloud-Native IoT Access Controller for 4 Doors and 4 Readers"
  },
  {
-  "id": "i2",
+  "id": "openhex-x24",
   "type": "Hardware",
   "group": "Controller",
   "sub": "Controller",
-  "name": "Openhex 24",
+  "name": "OpenHEX X24",
   "price": 1000,
-  "description": "",
-  "code": ""
+  "discount": 0,
+  "description": ""
  },
  {
-  "id": "i3",
+  "id": "axs-mnndb-v2",
   "type": "Hardware",
   "group": "Reader",
   "sub": "Reader-AXS Mullion Mount",
-  "name": "Basic AXS",
+  "name": "AXS+MNNDB -V2",
   "price": 1000,
-  "description": "Mifare/Desfore CSN card, Bluetooth credential",
-  "code": "AXS+MQNDB"
+  "discount": 0,
+  "description": "Mifare/Desfore CSN card, Bluetooth credential"
  },
  {
-  "id": "i4",
+  "id": "axs-mnndb-v1",
   "type": "Hardware",
   "group": "Reader",
   "sub": "Reader-AXS Mullion Mount",
-  "name": "Secure AXS",
+  "name": "AXS+MNNDB -V1",
   "price": 1000,
-  "description": "All features of Basic AXS and Mifare/Desfire with custom Keys",
-  "code": ""
+  "discount": 0,
+  "description": "All features of Basic AXS and Mifare/Desfire with custom Keys"
  },
  {
-  "id": "i5",
+  "id": "axs-mqndb-v1",
   "type": "Hardware",
   "group": "Reader",
   "sub": "Reader-AXS Mullion Mount",
-  "name": "Secure and QR AXS",
+  "name": "AXS+MQNDB -V1",
   "price": 1000,
-  "description": "All features of Secure AXS and Mifare/Desfire with custom Keys",
-  "code": ""
+  "discount": 0,
+  "description": "All features of Secure AXS and Mifare/Desfire with custom Keys"
  },
  {
-  "id": "i6",
+  "id": "axs-mqndb-v2",
   "type": "Hardware",
   "group": "Reader",
   "sub": "Reader-AXS Mullion Mount",
-  "name": "Basic and QR",
+  "name": "AXS+MQNDB -V2",
   "price": 1000,
-  "description": "All features of Basic AXS and QR code reader",
-  "code": ""
+  "discount": 0,
+  "description": "All features of Basic AXS and QR code reader"
  },
  {
-  "id": "i7",
+  "id": "signo-20nks",
   "type": "Hardware",
   "group": "Reader",
-  "sub": "Signo",
+  "sub": "Signo Reader",
   "name": "SIGNO-20NKS",
   "price": 1000,
-  "description": "",
-  "code": ""
+  "discount": 0,
+  "description": "Signo 20 standard reader"
  },
  {
-  "id": "i8",
+  "id": "signo-40nks",
   "type": "Hardware",
   "group": "Reader",
-  "sub": "Signo",
+  "sub": "Signo Reader",
   "name": "SIGNO-40NKS",
   "price": 1000,
-  "description": "",
-  "code": ""
+  "discount": 0,
+  "description": "Signo 40 standard reader"
  },
  {
-  "id": "i9",
+  "id": "signo-25bnks",
   "type": "Hardware",
   "group": "Reader",
-  "sub": "Signo",
+  "sub": "Signo Reader",
   "name": "SIGNO-25BNKS",
   "price": 1000,
-  "description": "",
-  "code": ""
+  "discount": 0,
+  "description": ""
  },
  {
-  "id": "i10",
+  "id": "amico-vl35lf",
   "type": "Hardware",
   "group": "Reader",
-  "sub": "Amico",
-  "name": "AMICO-VL35LF-000",
+  "sub": "Amico Reader",
+  "name": "AMICO-VL35LF",
   "price": 1000,
-  "description": "",
-  "code": ""
+  "discount": 0,
+  "description": "AMICO 3.5 Inch reader"
  },
  {
-  "id": "i11",
+  "id": "amico-vl70lf",
   "type": "Hardware",
   "group": "Reader",
-  "sub": "Amico",
-  "name": "HID AMICO 7 FACIAL BIO",
+  "sub": "Amico Reader",
+  "name": "AMICO-VL70LF",
   "price": 1000,
-  "description": "",
-  "code": ""
+  "discount": 0,
+  "description": "AMICO 07 Inch reader"
  },
  {
-  "id": "i12",
+  "id": "idlr-12-v2",
   "type": "Hardware",
   "group": "Reader",
-  "sub": "IDLR",
-  "name": "IDLR",
+  "sub": "IDLR Reader",
+  "name": "IDLR 12-V2",
   "price": 1000,
-  "description": "",
-  "code": ""
+  "discount": 0,
+  "description": "Long Range Reader"
  },
  {
-  "id": "i13",
+  "id": "e1msc3000-v3",
   "type": "Hardware",
   "group": "Enclosure",
   "sub": "Enclosure",
-  "name": "Single Board Enclosure",
+  "name": "E1MSC3000-V3",
   "price": 1000,
-  "description": "[E1MSC3000-V3] Single-board Enclosure with Power Supply & Charging Circuit Version 3\r\nSingle-board Enclosure with Power Supply & Charging Circuit-Version 3",
-  "code": "E1MSC3000-V3"
+  "discount": 0,
+  "description": "Single-board Enclosure with Power Supply & Charging Circuit Version 3"
  },
  {
-  "id": "i14",
+  "id": "e1msp3000-v3",
   "type": "Hardware",
   "group": "Enclosure",
   "sub": "Enclosure",
-  "name": "Single Board Enclosure",
+  "name": "E1MSP3000-V3",
   "price": 1000,
-  "description": "[E1MSP3000-V3] Enclosure E1-Black\r\nSingle-board Enclosure with Power Supply (Black)",
-  "code": "E1MSP3000-V3"
+  "discount": 0,
+  "description": "Enclosure E1-Black Single-board Enclosure with Power Supply (Black)- No CC"
  },
  {
-  "id": "i15",
+  "id": "e2msc6000-v3",
   "type": "Hardware",
   "group": "Enclosure",
   "sub": "Enclosure",
-  "name": "Dual Board Enclosure",
+  "name": "E2MSC6000-V3",
   "price": 1000,
-  "description": "[E2MSC6000-V3] Dual-board Enclosure with Power Supply & Charging Circuit Version 3\r\n[E2MSC6000-V3] Enclosure E2C - V3\r\nDual-board Enclosure with Power Supply & Charging Circuit - Version 3",
-  "code": "E2MSC6000-V3"
+  "discount": 0,
+  "description": "Dual-board Enclosure with Power Supply & Charging Circuit Version 3"
  },
  {
-  "id": "i16",
+  "id": "e4msc16000-v3",
   "type": "Hardware",
   "group": "Enclosure",
   "sub": "Enclosure",
-  "name": "Four Board Enclosure",
+  "name": "E4MSC16000-V3",
   "price": 1000,
-  "description": "[E4MSC16000-V3] Enclosure E4C - V3\r\nFour-board Enclosure with Power Supply & Charging Circuit - Version 3",
-  "code": "E4MSC16000-V3"
+  "discount": 0,
+  "description": "Enclosure E4C - V3 Four-board Enclosure with Power Supply & Charging Circuit - Version 3"
  },
  {
-  "id": "i17",
-  "type": "Hardware",
-  "group": "Enclosure",
-  "sub": "Enclosure",
-  "name": "E1PNC3000",
-  "price": 1000,
-  "description": "[E1PNC3000] PN Enclosure with PS & CC\r\nSingle Controller MS Customized Enclosure for BASF",
-  "code": "E1PNC3000"
- },
- {
-  "id": "i18",
-  "type": "Hardware",
-  "group": "Enclosure",
-  "sub": "Enclosure",
-  "name": "E1MS00000-V3",
-  "price": 1000,
-  "description": "[E1MS00000-V3] MS Enclosure with Gland for 1 Controller - Black",
-  "code": "E1MS00000-V3"
- },
- {
-  "id": "i19",
-  "type": "Hardware",
-  "group": "Enclosure",
-  "sub": "Enclosure",
-  "name": "E1MSC3000",
-  "price": 1000,
-  "description": "[E1MSC3000] Single Controller MS Enclosure with PS & CC",
-  "code": "E1MSC3000"
- },
- {
-  "id": "i20",
+  "id": "acs360-ai-tam-100",
   "type": "Software",
   "group": "Software",
-  "sub": "Software",
-  "name": "Attendio",
+  "sub": "Attendio",
+  "name": "ACS360-AI-TAM-100",
   "price": 1000,
-  "description": "",
-  "code": ""
+  "discount": 0,
+  "description": "Attendance software for 100 user"
  },
  {
-  "id": "i21",
+  "id": "acs360-ai-tam-500",
   "type": "Software",
   "group": "Software",
-  "sub": "Software",
-  "name": "ezvisit",
+  "sub": "Attendio",
+  "name": "ACS360-AI-TAM-500",
   "price": 1000,
-  "description": "",
-  "code": ""
+  "discount": 0,
+  "description": "Attendance software for 500 user"
  },
  {
-  "id": "i22",
+  "id": "acs360-ai-tam-2k",
   "type": "Software",
   "group": "Software",
-  "sub": "Software",
-  "name": "AI Insight",
+  "sub": "Attendio",
+  "name": "ACS360-AI-TAM-2K",
   "price": 1000,
-  "description": "",
-  "code": ""
+  "discount": 0,
+  "description": "Attendance software for 2000 user"
  },
  {
-  "id": "i23",
+  "id": "acs360-ai-tam-10k",
   "type": "Software",
   "group": "Software",
-  "sub": "Software",
-  "name": "Green ID app",
+  "sub": "Attendio",
+  "name": "ACS360-AI-TAM-10K",
   "price": 1000,
-  "description": "",
-  "code": ""
+  "discount": 0,
+  "description": "Attendance software for 10k user"
  },
  {
-  "id": "i24",
+  "id": "acs360-ai-tam-max",
   "type": "Software",
   "group": "Software",
-  "sub": "Software",
-  "name": "Bluetooth Credentials",
+  "sub": "Attendio",
+  "name": "ACS360-AI-TAM-MAX",
   "price": 1000,
-  "description": "",
-  "code": ""
+  "discount": 0,
+  "description": "Attendance software for unlimited user"
  },
  {
-  "id": "i25",
+  "id": "acs360-ai-ezk",
   "type": "Software",
   "group": "Software",
-  "sub": "Software",
-  "name": "DQR Credentials",
+  "sub": "ezvisit",
+  "name": "ACS360-AI-EZK",
   "price": 1000,
-  "description": "",
-  "code": ""
+  "discount": 0,
+  "description": "ezvisit"
  },
  {
-  "id": "i26",
+  "id": "acs360-h-db-analytics",
   "type": "Software",
   "group": "Software",
-  "sub": "Software",
-  "name": "Apple wallet Credentials",
+  "sub": "AI Insight",
+  "name": "ACS360-H-DB-ANALYTICS",
   "price": 1000,
-  "description": "",
-  "code": ""
+  "discount": 0,
+  "description": "AI insight-Monitor + Visitor Dashboard , Attendance Dashboard + Cred Vision + Systems Dashboard"
  },
  {
-  "id": "i27",
+  "id": "acs360-ai-gid-xxx",
   "type": "Software",
   "group": "Software",
-  "sub": "Software",
-  "name": "Google wallet Credentials",
+  "sub": "Green ID app",
+  "name": "ACS360-AI-GID-XXX",
   "price": 1000,
-  "description": "",
-  "code": ""
+  "discount": 0,
+  "description": "Green ID app for minimum 50 user"
  },
  {
-  "id": "i28",
+  "id": "acs360-ai-gid-100",
   "type": "Software",
   "group": "Software",
-  "sub": "Software",
+  "sub": "Green ID app",
+  "name": "ACS360-AI-GID-100",
+  "price": 1000,
+  "discount": 0,
+  "description": "Green ID app for minimum 100 user"
+ },
+ {
+  "id": "acs360-ai-gid-500",
+  "type": "Software",
+  "group": "Software",
+  "sub": "Green ID app",
+  "name": "ACS360-AI-GID-500",
+  "price": 1000,
+  "discount": 0,
+  "description": "Green ID app for minimum 100 user"
+ },
+ {
+  "id": "acs360-ai-gid-1000",
+  "type": "Software",
+  "group": "Software",
+  "sub": "Green ID app",
+  "name": "ACS360-AI-GID-1000",
+  "price": 1000,
+  "discount": 0,
+  "description": "Green ID app for minimum 1000 user"
+ },
+ {
+  "id": "acs360-ai-gid-max",
+  "type": "Software",
+  "group": "Software",
+  "sub": "Green ID app",
+  "name": "ACS360-AI-GID-MAX",
+  "price": 1000,
+  "discount": 0,
+  "description": "Green ID app for minimum unlimited user"
+ },
+ {
+  "id": "acs360-ai-gid-ble",
+  "type": "Software",
+  "group": "Software",
+  "sub": "Bluetooth Credentials",
+  "name": "ACS360-AI-GID-BLE",
+  "price": 1000,
+  "discount": 0,
+  "description": "Bluetooth Credentials delivered through Green ID app"
+ },
+ {
+  "id": "acs360-ai-gid-seos",
+  "type": "Software",
+  "group": "Software",
+  "sub": "Bluetooth Credentials",
+  "name": "ACS360-AI-GID-SEOS",
+  "price": 1000,
+  "discount": 0,
+  "description": "Green ID Bluetooth Credentials powered by HID"
+ },
+ {
+  "id": "acs360-ai-gid-qrify",
+  "type": "Software",
+  "group": "Software",
+  "sub": "Dynamic QR Credentials",
+  "name": "ACS360-AI-GID-QRIFY",
+  "price": 1000,
+  "discount": 0,
+  "description": "Bluetooth QR Credentials delivered through Green ID app"
+ },
+ {
+  "id": "acs360-ai-gid-aw",
+  "type": "Software",
+  "group": "Software",
+  "sub": "Apple wallet Credentials",
+  "name": "ACS360-AI-GID-AW",
+  "price": 1000,
+  "discount": 0,
+  "description": "Apple wallet Credentials"
+ },
+ {
+  "id": "acs360-ai-gid-gw",
+  "type": "Software",
+  "group": "Software",
+  "sub": "Google wallet Credentials",
+  "name": "ACS360-AI-GID-GW",
+  "price": 1000,
+  "discount": 0,
+  "description": "Google wallet Credentials"
+ },
+ {
+  "id": "sso-integration",
+  "type": "Software",
+  "group": "Software",
+  "sub": "SSO Integration",
   "name": "SSO Integration",
   "price": 1000,
-  "description": "",
-  "code": ""
+  "discount": 0,
+  "description": "SSO Integration"
  },
  {
-  "id": "i29",
+  "id": "acs360-ai-ac-api",
   "type": "Software",
   "group": "Software",
-  "sub": "Software",
-  "name": "HRMS/ERP Integration",
+  "sub": "HRMS/ERP Integration",
+  "name": "ACS360-AI-AC-API",
   "price": 1000,
-  "description": "",
-  "code": ""
+  "discount": 0,
+  "description": "HRMS/ERP Integration"
  },
  {
-  "id": "i30",
+  "id": "acs360-ai-eal",
   "type": "Software",
   "group": "Software",
-  "sub": "Software",
-  "name": "Elevator integration",
+  "sub": "Elevator integration",
+  "name": "ACS360 AI-EAL",
   "price": 1000,
-  "description": "",
-  "code": ""
+  "discount": 0,
+  "description": "Elevator integration"
+ },
+ {
+  "id": "fail-over-services",
+  "type": "Software",
+  "group": "Software",
+  "sub": "Fail over services",
+  "name": "Fail over services",
+  "price": 1000,
+  "discount": 0,
+  "description": "Fail over services"
  }
 ]
