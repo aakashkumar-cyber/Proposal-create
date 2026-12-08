@@ -10,6 +10,7 @@ export default function Share() {
   const { token } = useParams()
   const [q, setQ] = useState(undefined)
   const [toast, node] = useToast()
+  const [type, setType] = useState('proposal')
   useEffect(() => {
     if (token.startsWith('d.')) setQ(unpackQuote(token.slice(2)))
     else getQuote(token).then(setQ).catch(() => setQ(null))
@@ -20,7 +21,7 @@ export default function Share() {
     <>
       <div className="top"><Logo height={38} tagline /></div>
       <Page>
-        <DocTabs q={q} link={location.href} toast={toast} showShare={false} />
+        <DocTabs q={q} type={type} setType={setType} link={location.href} toast={toast} showActions />
         {node}
       </Page>
     </>

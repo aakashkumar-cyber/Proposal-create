@@ -27,4 +27,4 @@ Columns: Sr No, Type, Heading, Sub-Heading, Name, Price, Description, Code. The 
 Item descriptions show in the builder only after an item is selected and never appear in generated documents.
 
 ## Sharing
-Email and WhatsApp open pre-filled messages containing the share link (no paid API). "Share PDF file" uses the phone's share sheet where supported. Without Firebase, the link embeds the proposal in the URL.
+Download (PDF/Word) and Share sit at the top right of a proposal. Share offers Copy link and Send via email (opens a pre-filled email with the link). Without Firebase, the link embeds the proposal in the URL.

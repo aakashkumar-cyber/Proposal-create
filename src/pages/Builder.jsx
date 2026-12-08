@@ -76,7 +76,6 @@ export default function Builder() {
               {q.mode === 'single' && <label className="field"><span>Premises name *</span><input value={q.facilities[0].name} onChange={e => setQ(p => ({ ...p, facilities: [{ ...p.facilities[0], name: e.target.value }] }))} /></label>}
               <div className="grid2">
                 <label className="field"><span>Recipient email</span><input type="email" value={q.contactEmail} onChange={e => set({ contactEmail: e.target.value })} /></label>
-                <label className="field"><span>Recipient WhatsApp</span><input value={q.contactPhone} onChange={e => set({ contactPhone: e.target.value })} placeholder="919876543210" /></label>
               </div>
             </div>
           )}

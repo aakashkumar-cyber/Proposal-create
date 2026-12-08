@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { fireConfetti } from '../components/fx'
 import { motion } from 'framer-motion'
-import { DocTabs, Page, useToast } from '../components/ui'
+import { DocActions, DocTabs, Page, useToast } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { deleteQuote, getQuote, listQuotes } from '../lib/db'
 import { inr, shareUrl, totals } from '../lib/core'
@@ -43,21 +43,24 @@ export function QuoteView() {
   const nav = useNavigate()
   const [q, setQ] = useState(undefined)
   const [toast, node] = useToast()
+  const [type, setType] = useState('proposal')
   const { state } = useLocation()
   useEffect(() => { getQuote(id).then(setQ) }, [id])
   useEffect(() => { if (state?.fresh) { setTimeout(() => fireConfetti(), 350); toast('Your documents are ready 🎉') } }, [])  // eslint-disable-line
   if (q === undefined) return <Page><p className="muted">Loading...</p></Page>
   if (!q) return <Page><div className="card empty">Proposal not found.</div></Page>
+  const link = shareUrl(q, live)
   return (
     <Page>
       <div className="row noprint" style={{ justifyContent: 'space-between', marginBottom: 18 }}>
         <div><h1>{q.party}</h1><div className="muted">{q.ref} {'·'} {q.project}</div></div>
-        <div className="row">
+        <div className="row topactions">
+          <DocActions q={q} type={type} link={link} toast={toast} />
           <Link className="btn ghost sm" to={'/build/' + q.id}>{'✎'} Edit items</Link>
           <button className="btn danger sm" onClick={async () => { if (confirm('Delete this proposal?')) { await deleteQuote(q.id); track('deleted', user, { ref: q.ref, party: q.party }); nav('/quotes') } }}>Delete</button>
         </div>
       </div>
-      <DocTabs q={q} link={shareUrl(q, live)} toast={toast} />
+      <DocTabs q={q} type={type} setType={setType} link={link} toast={toast} />
       {node}
     </Page>
   )

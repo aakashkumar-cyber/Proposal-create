@@ -181,3 +181,12 @@ h1, h2, h3 { letter-spacing: -.02em; }
 .item .xp .row { margin: 0; flex: 0 0 auto; gap: 14px; }
 .item .xp .disc, .item .xp .qty, .item .xp .btn { margin-top: 0 !important; }
 @media (max-width: 560px) { .item .xp .row { flex: 1 1 100%; justify-content: space-between; } }
+
+/* top-right Download / Share actions */
+.topactions{align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.docactions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sharewrap{position:relative}
+.sharemenu{position:absolute;right:0;top:calc(100% + 8px);width:290px;max-width:calc(100vw - 32px);z-index:50;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 18px 40px rgba(11,31,59,.18)}
+.sharemenu input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit}
+.sharesep{margin:12px 0 8px;font-size:12px;color:var(--muted,#6b7a90);text-align:center}
+@media (max-width:640px){.topactions{justify-content:flex-start}.sharemenu{right:auto;left:0}}

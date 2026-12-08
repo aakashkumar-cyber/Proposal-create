@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { animate, motion } from 'framer-motion'
 import { docModel, downloadDocx, downloadPdf, fileName, pdfBlob, rowsOf, tableHeads, totalsRows } from '../lib/docs'
 import Logo from './Logo'
@@ -81,55 +81,57 @@ function Tbl({ m, lines }) {
   )
 }
 
-export function DocTabs({ q, link, toast, showShare = true }) {
+// Download + Share buttons (top right). Share opens a small menu: copy link, or send by email.
+export function DocActions({ q, type, link, toast, share = true }) {
   const { user } = useAuth()
-  const [type, setType] = useState('proposal')
   const m = docModel(q, type)
   const [busy, setBusy] = useState('')
-  const text = `${q.org === 'idcube' ? 'Dear ' + q.party : 'Dear ' + q.party}, please find the ${m.title} (${q.ref}) for ${q.project || 'your cloud access control project'}: ${link}`
-
-  async function sharePdf() {
-    const file = new File([pdfBlob(m)], fileName(m, 'pdf'), { type: 'application/pdf' })
-    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: m.title, text }); log('shared', 'Share sheet (PDF)') }
-    else { downloadPdf(m); toast('PDF downloaded - attach it to your message') }
-  }
+  const [open, setOpen] = useState(false)
+  const [to, setTo] = useState(q.contactEmail || '')
+  const ref = useRef(null)
+  useEffect(() => {
+    if (!open) return
+    const away = e => { if (ref.current && !ref.current.contains(e.target)) setOpen(false) }
+    document.addEventListener('mousedown', away); document.addEventListener('touchstart', away)
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('touchstart', away) }
+  }, [open])
+  const text = `Dear ${q.party}, please find the ${m.title} (${q.ref}) for ${q.project || 'your cloud access control project'}: ${link}`
   const log = (event, detail) => track(event, user, { ref: q.ref, party: q.party, detail: m.title + ' - ' + detail })
   const run = (k, fn) => async () => { setBusy(k); try { await fn() } finally { setBusy('') } }
+  return (
+    <div className="shares docactions" ref={ref}>
+      <button className="btn go sm" disabled={!!busy} onClick={run('pdf', () => { downloadPdf(m); log('downloaded', 'PDF') })}>{busy === 'pdf' ? '...' : '⬇ PDF'}</button>
+      <button className="btn sm" disabled={!!busy} onClick={run('doc', async () => { await downloadDocx(m); log('downloaded', 'Word') })}>{busy === 'doc' ? '...' : '⬇ Word'}</button>
+      {share && (
+        <div className="sharewrap">
+          <button className="btn ghost sm" onClick={() => setOpen(o => !o)} aria-expanded={open}>{'↗'} Share</button>
+          {open && (
+            <motion.div className="sharemenu" initial={{ opacity: 0, y: -8, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: .18 }}>
+              <div className="muted" style={{ fontSize: 13, marginBottom: 8 }}>Sharing the <b>{m.title}</b></div>
+              <button className="btn ghost sm" style={{ width: '100%' }} onClick={() => { navigator.clipboard?.writeText(link); log('shared', 'Link copied'); toast('Link copied'); setOpen(false) }}>{'🔗'} Copy share link</button>
+              <div className="sharesep">or send via email</div>
+              <input type="email" placeholder="name@company.com" value={to} onChange={e => setTo(e.target.value)} />
+              <button className="btn sm" style={{ width: '100%', marginTop: 8 }} onClick={() => {
+                log('shared', 'Email'); setOpen(false)
+                location.href = `mailto:${to}?subject=${encodeURIComponent(m.title + ' ' + q.ref + ' - IDCUBE')}&body=${encodeURIComponent(text)}`
+              }}>{'✉'} Send email</button>
+            </motion.div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
 
+export function DocTabs({ q, type, setType, link, toast, showActions = false }) {
+  const m = docModel(q, type)
   return (
     <>
       <div className="tabs noprint">
         {Object.entries(DOC_TYPES).map(([k, v]) => <button key={k} className={'tab ' + (type === k ? 'on' : '')} onClick={() => setType(k)}>{v.label}</button>)}
-        <div className="shares" style={{ marginLeft: 'auto' }}>
-          <button className="btn go sm" disabled={!!busy} onClick={run('pdf', () => { downloadPdf(m); log('downloaded', 'PDF') })}>{busy === 'pdf' ? '...' : '⬇ PDF'}</button>
-          <button className="btn sm" disabled={!!busy} onClick={run('doc', async () => { await downloadDocx(m); log('downloaded', 'Word') })}>{busy === 'doc' ? '...' : '⬇ Word'}</button>
-        </div>
+        {showActions && <div style={{ marginLeft: 'auto' }}><DocActions q={q} type={type} link={link} toast={toast} share={false} /></div>}
       </div>
       <motion.div key={type} initial={{ opacity: 0, y: 40, rotateX: 6, scale: .97 }} animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 110, damping: 16 }} style={{ transformPerspective: 1200 }}><Paper m={m} /></motion.div>
-      {showShare && (
-        <div className="card noprint" style={{ marginTop: 20 }}>
-          <h3 style={{ marginBottom: 4 }}>Send to {q.org === 'idcube' ? 'System Integrator' : 'customer'}</h3>
-          <p className="muted" style={{ marginTop: 0 }}>Sharing the <b>{m.title}</b> shown above.</p>
-          <div className="grid2" style={{ marginBottom: 12 }}>
-            <label className="field" style={{ margin: 0 }}><span>Email</span><input id="to-email" defaultValue={q.contactEmail} placeholder="name@company.com" /></label>
-            <label className="field" style={{ margin: 0 }}><span>WhatsApp number (with country code)</span><input id="to-wa" defaultValue={q.contactPhone} placeholder="919876543210" /></label>
-          </div>
-          <div className="shares">
-            <button className="btn" onClick={() => {
-              const to = document.getElementById('to-email').value
-              log('shared', 'Email')
-              location.href = `mailto:${to}?subject=${encodeURIComponent(m.title + ' ' + q.ref + ' - IDCUBE')}&body=${encodeURIComponent(text)}`
-            }}>{'✉'} Email</button>
-            <button className="btn" style={{ background: '#25d366' }} onClick={() => {
-              const n = document.getElementById('to-wa').value.replace(/\D/g, '')
-              log('shared', 'WhatsApp')
-              window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`, '_blank')
-            }}>{'☎'} WhatsApp</button>
-            <button className="btn ghost" onClick={() => { navigator.clipboard?.writeText(link); log('shared', 'Link copied'); toast('Link copied') }}>{'🔗'} Copy link</button>
-            <button className="btn ghost" onClick={run('sh', sharePdf)}>{'📎'} Share PDF file</button>
-          </div>
-        </div>
-      )}
     </>
   )
 }
