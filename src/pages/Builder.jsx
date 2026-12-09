@@ -205,15 +205,16 @@ function Catalogue({ items, fac, setFac }) {
     return arr.sort((a, b) => rank(a) - rank(b))
   }, [items])
   const qrble = items.filter(i => QRBLE.includes(i.sub))
-  const card = raw => {
+  const card = (raw, tag) => {
     const it = priced(raw)
     const n = qty(it.id)
     return (
       <motion.div layout key={it.id} className={'item ' + (n ? 'sel' : '')} whileTap={{ scale: 0.98 }} onClick={() => !n && setQty(raw, 1)}>
-        <div className="nm"><span>{it.name}</span>{n > 0 && <motion.span className="tick" initial={{ scale: 0 }} animate={{ scale: 1 }}>{'✓'}</motion.span>}</div>
+        <div className="nm"><span>{tag && <small className="ftag">{tag}</small>}{it.name}</span>{n > 0 && <motion.span className="tick" initial={{ scale: 0 }} animate={{ scale: 1 }}>{'✓'}</motion.span>}</div>
         <div className="pr">
           {discOf(it) > 0 ? <><s className="was">{inr(it.price)}</s> {inr(it.price * (1 - discOf(it) / 100))} <span className="off">{discOf(it)}% off</span></> : inr(it.price)}{it.uom && <span className="uom"> / {it.uom}</span>}
         </div>
+        {!n && it.description && <div className="cd">{it.description}</div>}
         <AnimatePresence>
           {n > 0 && (
             <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ overflow: 'hidden' }} className="xp">
@@ -244,11 +245,22 @@ function Catalogue({ items, fac, setFac }) {
         {CORE_GROUPS.includes(g.group) && <span className="muted" style={{ fontSize: 13 }}>needed for every solution</span>}
         {g.type === 'Software' && <SelectAll list={Object.values(g.subs).flat()} qty={qty} setMany={setMany} />}
       </div>
-      {Object.entries(g.subs).map(([sub, list]) => (
+      {(() => {
+        const ents = Object.entries(g.subs)
+        const singles = ents.filter(([sub, l]) => l.length === 1 && sub && sub !== g.group)
+        if (singles.length < 2) return null
+        return (
+          <div className="family">
+            <div className="sub-h"><span>{g.group}</span><em>{singles.length} options</em></div>
+            <div className="items">{singles.map(([sub, l]) => card(l[0], sub))}</div>
+          </div>
+        )
+      })()}
+      {Object.entries(g.subs).filter(([sub, list]) => !(list.length === 1 && sub && sub !== g.group && Object.values(g.subs).filter(l => l.length === 1).length >= 2)).map(([sub, list]) => (
         <div key={sub} className={sub !== g.group && sub ? 'family' : ''}>
           {sub !== g.group && sub && <div className="sub-h"><span>{sub}</span><em>{list.length} {list.length === 1 ? 'option' : 'options'}</em></div>}
           <div className="items">
-            {list.map(card)}
+            {list.map(i => card(i))}
           </div>
         </div>
       ))}
@@ -287,13 +299,13 @@ function QrBle({ items, qty, card, setMany, models, mdl, pickModel }) {
               <div className="pr">{inr(mdl.price)}<span className="uom"> / {mdl.uom}</span></div>
             </motion.div>
           )}
-          {qr.map(card)}
+          {qr.map(i => card(i))}
         </div>
       </div>
       {on && ble.length > 0 && (
         <motion.div className="family" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
           <div className="sub-h"><span>Bluetooth credential type</span><em>{ble.length} types</em></div>
-          <div className="items">{ble.map(card)}</div>
+          <div className="items">{ble.map(i => card(i))}</div>
         </motion.div>
       )}
     </motion.div>
