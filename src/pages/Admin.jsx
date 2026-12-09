@@ -91,6 +91,15 @@ export default function Admin() {
               </tbody>
             </table>
           </div>
+          <h3 style={{ margin: '24px 0 4px' }}>Dynamic QR &amp; BLE subscription prices</h3>
+          <p className="muted" style={{ margin: '0 0 10px', fontSize: 13 }}>Sales people choose one of these per facility. Click Save changes to apply.</p>
+          <div style={{ overflowX: 'auto' }}><table className="tbl">
+            <thead><tr><th>Model</th><th>Billed</th><th className="r">Price</th><th className="r">Discount %</th></tr></thead>
+            <tbody>{(cat.subscriptions || []).map(i => (
+              <tr key={i.id}><td>{i.short}</td><td>per {i.unit}, {i.period}</td>
+                <td className="r"><input type="number" style={{ width: 100, padding: 6, border: '1px solid var(--line)', borderRadius: 8, textAlign: 'right' }} value={i.price} onChange={e => setCat({ ...cat, subscriptions: cat.subscriptions.map(x => (x.id === i.id ? { ...x, price: +e.target.value } : x)) })} /></td>
+                <td className="r"><input type="number" min="0" max="100" style={{ width: 80, padding: 6, border: '1px solid var(--line)', borderRadius: 8, textAlign: 'right' }} value={i.discount || 0} onChange={e => setCat({ ...cat, subscriptions: cat.subscriptions.map(x => (x.id === i.id ? { ...x, discount: Math.min(100, Math.max(0, +e.target.value)) } : x)) })} /></td></tr>))}</tbody>
+          </table></div>
           <h3 style={{ margin: '24px 0 8px' }}>Default terms &amp; conditions</h3>
           <textarea style={{ width: '100%', minHeight: 160, padding: 12, borderRadius: 10, border: '1.5px solid var(--line)' }} value={cat.terms.join('\n')} onChange={e => setCat({ ...cat, terms: e.target.value.split('\n').filter(Boolean) })} />
           <p className="muted" style={{ fontSize: 13 }}>One term per line. Applies to new proposals.</p>

@@ -1,0 +1,86 @@
+[
+  {
+    "name": "Venkatesan",
+    "email": "venkatesan@idcubesystems.com",
+    "title": "Director- Product Management & Marketing",
+    "dept": "Sales"
+  },
+  {
+    "name": "Gautham N Vasudevan",
+    "email": "gautham@idcubesystems.com",
+    "title": "VP- Channel Business and Consultant (India)",
+    "dept": "Sales"
+  },
+  {
+    "name": "Dileep Arya",
+    "email": "dileep.arya@idcubesystems.com",
+    "title": "National Business Development Manager- CRE Vertical",
+    "dept": "Sales"
+  },
+  {
+    "name": "Parveen Arora",
+    "email": "parveen@idcubesystems.com",
+    "title": "VP Sales India",
+    "dept": "Sales"
+  },
+  {
+    "name": "Siddharth Choudhary",
+    "email": "siddharth.choudhary@idcubesystems.com",
+    "title": "Regional Sales Manager Key Markets (Pune & Hyderbad)",
+    "dept": "Sales"
+  },
+  {
+    "name": "Ravi Ranjan",
+    "email": "ravi@idcubesystems.com",
+    "title": "Channel Sales Manager – North and East India",
+    "dept": "Sales"
+  },
+  {
+    "name": "Naga Veena M R",
+    "email": "veena@idcubesystems.com",
+    "title": "Sales Support Manager",
+    "dept": "Sales"
+  },
+  {
+    "name": "P T Venkat Sravan kumar Reddy",
+    "email": "sravan@idcubesystems.com",
+    "title": "Channel Sales Manager - South",
+    "dept": "Sales"
+  },
+  {
+    "name": "Salman Mehboob Shaikh",
+    "email": "salman@idcubesystems.com",
+    "title": "Channel Sales Manager - West",
+    "dept": "Sales"
+  },
+  {
+    "name": "Mahesh Prakash Gunjikar",
+    "email": "mahesh.gunjikar@idcubesystems.com",
+    "title": "Director- Enterprise Accounts India",
+    "dept": "Sales"
+  },
+  {
+    "name": "Vishwas Bharati",
+    "email": "vishwas@idcubesystems.com",
+    "title": "Sr. Accounts Manager",
+    "dept": "Accounts"
+  },
+  {
+    "name": "Nishant Gupta",
+    "email": "nishant@idcubesystems.com",
+    "title": "Finance Controller",
+    "dept": "Accounts"
+  },
+  {
+    "name": "Rishi Chahal",
+    "email": "rishi@idcubesystems.com",
+    "title": "Co-Founder & Chief Commercial Officer",
+    "dept": "Management"
+  },
+  {
+    "name": "Divyakant Gupta",
+    "email": "divyakant@idcubesystems.com",
+    "title": "Founder and CEO",
+    "dept": "Management"
+  }
+]

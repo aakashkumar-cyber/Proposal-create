@@ -1,36 +1,49 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // EDIT: master emails (same as VITE_MASTER_IDCUBE / VITE_MASTER_SI) and the IDCUBE email domain
-    function idcMaster() { return request.auth != null && request.auth.token.email == 'aakash.kumar@idcubesystems.com'; }
-    function siMaster()  { return request.auth != null && request.auth.token.email == 'no-si-master@invalid.example'; }
+    // EDIT: master emails (same as VITE_MASTER_IDCUBE / VITE_MASTER_SI)
+    function me() { return request.auth.token.email.lower(); }
+    function idcMaster() { return request.auth != null && me() == 'aakash.kumar@idcubesystems.com'; }
+    function siMaster()  { return request.auth != null && me() == 'no-si-master@invalid.example'; }
     function signed() { return request.auth != null; }
-    function idcEmail(e) { return e.matches('.*@idcubesystems[.]com'); }
+    function inv(e) { return get(/databases/$(database)/documents/invites/$(e)).data; }
+    function hasInv(e) { return exists(/databases/$(database)/documents/invites/$(e)); }
+
+    // IDCUBE team (src/data/team.json) + any IDCUBE user the master added as an invite
+    function team() { return signed() && (me() in ['venkatesan@idcubesystems.com', 'gautham@idcubesystems.com', 'dileep.arya@idcubesystems.com', 'parveen@idcubesystems.com', 'siddharth.choudhary@idcubesystems.com', 'ravi@idcubesystems.com', 'veena@idcubesystems.com', 'sravan@idcubesystems.com', 'salman@idcubesystems.com', 'mahesh.gunjikar@idcubesystems.com', 'vishwas@idcubesystems.com', 'nishant@idcubesystems.com', 'rishi@idcubesystems.com', 'divyakant@idcubesystems.com'] || idcMaster() || (hasInv(me()) && inv(me()).org == 'idcube')); }
+    // an SI invited by a sales person
+    function siOk() { return signed() && hasInv(me()) && inv(me()).org == 'si'; }
+    function allowed() { return team() || siOk() || siMaster(); }
 
     match /config/{d} {
       allow read: if signed();
       allow write: if idcMaster();
     }
 
-    // one document per user, created at first sign-in
+    // invitations: sales people grant SIs access
+    match /invites/{email} {
+      allow get: if signed() && (me() == email || team() || siMaster());
+      allow list: if signed() && (resource.data.salesEmail == me() || idcMaster());
+      allow create, update: if team() && (idcMaster() || (request.resource.data.org == 'si' && request.resource.data.salesEmail == me()));
+      allow delete: if signed() && (resource.data.salesEmail == me() || idcMaster());
+    }
+
+    // one document per user, created at first sign-in (only for people who have access)
     match /users/{email} {
-      allow read: if signed() && (request.auth.token.email == email || idcMaster() || siMaster());
-      allow create, update: if signed() && request.auth.token.email == email
-        && (request.resource.data.org == 'si'
-            ? (idcEmail(request.resource.data.salesEmail) || siMaster())
-            : idcEmail(email) || idcMaster());
+      allow read: if signed() && (me() == email || idcMaster() || siMaster());
+      allow create, update: if signed() && me() == email && allowed();
       allow delete: if idcMaster() || siMaster();
     }
 
     match /quotes/{id} {
       allow get: if true;  // anyone holding the share link
-      // a sales person sees only proposals assigned to them
-      allow list: if signed() && (resource.data.salesEmail == request.auth.token.email
+      // a sales person sees proposals assigned to them; an SI sees the ones they created
+      allow list: if signed() && (resource.data.salesEmail == me() || resource.data.ownerEmail == me()
                   || idcMaster()
                   || (siMaster() && resource.data.org == 'si'));
-      allow create: if signed() && request.resource.data.ownerUid == request.auth.uid;
+      allow create: if allowed() && request.resource.data.ownerUid == request.auth.uid;
       allow update, delete: if signed() && (resource.data.ownerUid == request.auth.uid
-                  || resource.data.salesEmail == request.auth.token.email || idcMaster());
+                  || resource.data.salesEmail == me() || idcMaster());
     }
   }
 }

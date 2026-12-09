@@ -38,7 +38,14 @@ export const ls = {
 
 // bump when the item structure changes: older stored catalogues are then replaced by the built-in list
 export const CATALOGUE_VERSION = 2
-export const defaultCatalogue = () => ({ version: CATALOGUE_VERSION, termsVersion: TERMS_VERSION, items: defaultItems, terms: DEFAULT_TERMS, gst: 18 })
+// Dynamic QR & BLE credential subscription: the sales person picks ONE of these per facility
+export const SUB_GROUP = 'Subscription'
+export const defaultSubscriptions = () => [
+  { id: 'sub-user', type: 'Software', group: SUB_GROUP, sub: SUB_GROUP, name: 'Dynamic QR & BLE credential - subscription per user (per year)', short: 'Per user', unit: 'user', period: 'per year', price: 100, discount: 0, description: 'Billed on the number of users enrolled for Dynamic QR / BLE credentials. Renews yearly.' },
+  { id: 'sub-credential', type: 'Software', group: SUB_GROUP, sub: SUB_GROUP, name: 'Dynamic QR & BLE credential - per mobile credential (lifetime, one time)', short: 'Per mobile credential', unit: 'mobile credential', period: 'lifetime, one time', price: 150, discount: 0, description: 'One-time charge for each mobile credential issued. Valid for the lifetime of the credential.' },
+  { id: 'sub-reader', type: 'Software', group: SUB_GROUP, sub: SUB_GROUP, name: 'Dynamic QR & BLE credential - reader based (per reader, per year)', short: 'Per reader', unit: 'reader', period: 'per year', price: 1000, discount: 0, description: 'Billed per reader, regardless of the number of users. Renews yearly.' },
+]
+export const defaultCatalogue = () => ({ version: CATALOGUE_VERSION, termsVersion: TERMS_VERSION, items: defaultItems, subscriptions: defaultSubscriptions(), terms: DEFAULT_TERMS, gst: 18 })
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4)
 

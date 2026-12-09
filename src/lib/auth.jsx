@@ -1,18 +1,27 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
-import { auth, google, isIdcubeEmail, live, masters } from './firebase'
+import { auth, google, live, masters } from './firebase'
+import teamList from '../data/team.json'
 import { track } from './track'
-import { getUser, saveUser } from './db'
+import { getInvite, getUser, saveUser } from './db'
 import { ls } from './core'
 
 const Ctx = createContext(null)
 export const useAuth = () => useContext(Ctx)
 
-const orgOf = email => (masters.idcube.includes(email) ? 'idcube' : masters.si.includes(email) ? 'si' : isIdcubeEmail(email) ? 'idcube' : 'si')
+// Who may use the app: the masters, the listed IDCUBE team, and anyone a sales person (or the master) has invited.
+const team = new Set(teamList.map(t => t.email.toLowerCase()))
+async function accessOf(email) {
+  if (masters.idcube.includes(email) || team.has(email)) return { org: 'idcube', salesEmail: email }
+  if (masters.si.includes(email)) return { org: 'si', salesEmail: '' }
+  const inv = await getInvite(email)
+  if (!inv) return null
+  return inv.org === 'idcube' ? { org: 'idcube', salesEmail: email } : { org: 'si', salesEmail: inv.salesEmail }
+}
+const NO_ACCESS = email => email + ' does not have access to this app yet. Please ask your IDCUBE sales contact to invite you.'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(undefined)
-  const [pending, setPending] = useState(null) // signed in, but an external user still has to name a sales contact
   const [error, setError] = useState('')
 
   const toUser = p => ({ uid: p.uid, email: p.email, name: p.name, org: p.org, salesEmail: p.salesEmail, isMaster: masters.idcube.includes(p.email) || masters.si.includes(p.email) })
@@ -20,14 +29,15 @@ export function AuthProvider({ children }) {
   // identity = { uid, email, name } as proven by Google (or typed, in demo mode)
   async function finish(identity) {
     const email = identity.email.toLowerCase()
+    const acc = await accessOf(email)
+    if (!acc) { setError(NO_ACCESS(email)); if (live) signOut(auth); else ls.del('demoUser'); return setUser(null) }
     let p = await getUser(email)
     if (p) {
-      await saveUser({ ...p, name: identity.name || p.name, lastLogin: Date.now(), logins: (p.logins || 0) + 1 })
+      p = { ...p, ...acc, name: identity.name || p.name, lastLogin: Date.now(), logins: (p.logins || 0) + 1 }
+      await saveUser(p)
       return setUser(toUser({ ...p, uid: identity.uid }))
     }
-    const org = orgOf(email)
-    if (org === 'si' && !masters.si.includes(email)) { setPending({ ...identity, email }); return setUser(null) }
-    p = { uid: identity.uid, email, name: identity.name, org, salesEmail: org === 'idcube' ? email : '', firstLogin: Date.now(), lastLogin: Date.now(), logins: 1 }
+    p = { uid: identity.uid, email, name: identity.name, ...acc, firstLogin: Date.now(), lastLogin: Date.now(), logins: 1 }
     await saveUser(p); track('newuser', p)
     setUser(toUser(p))
   }
@@ -43,7 +53,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   const api = {
-    user, pending, error, live,
+    user, error, live,
     // One field: the work email. Google then authenticates it (account picker, saved password / passkey autofill).
     async signIn(email) {
       setError('')
@@ -56,15 +66,7 @@ export function AuthProvider({ children }) {
         if (r.user.email.toLowerCase() !== email) setError(`Signed in as ${r.user.email} (different from the email you typed).`)
       } catch (e) { if (e.code !== 'auth/popup-closed-by-user') setError(e.message.replace('Firebase: ', '')) }
     },
-    async setSalesContact(sales) {
-      sales = sales.trim().toLowerCase()
-      if (!isIdcubeEmail(sales)) return setError('Please enter the IDCUBE sales person’s email (it must end with the IDCUBE domain).')
-      const p = { uid: pending.uid, email: pending.email, name: pending.name, org: 'si', salesEmail: sales, firstLogin: Date.now(), lastLogin: Date.now(), logins: 1 }
-      setError('')
-      await saveUser(p); track('newuser', p)
-      setPending(null); setUser(toUser(p))
-    },
-    logout() { setPending(null); setError(''); if (live) signOut(auth); else { ls.del('demoUser'); setUser(null) } },
+    logout() { setError(''); if (live) signOut(auth); else { ls.del('demoUser'); setUser(null) } },
   }
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>
 }

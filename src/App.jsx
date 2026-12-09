@@ -9,6 +9,7 @@ import Builder from './pages/Builder'
 import { QuoteList, QuoteView } from './pages/Quotes'
 import Share from './pages/Share'
 import Admin from './pages/Admin'
+import Team from './pages/Team'
 
 function Shell() {
   const { user, logout, live } = useAuth()
@@ -21,6 +22,7 @@ function Shell() {
         <nav className="nav">
           <NavLink to="/" end>New proposal</NavLink>
           <NavLink to="/quotes">My proposals</NavLink>
+          {user.org === 'idcube' && <NavLink to="/team">{user.isMaster ? 'Team' : 'My SIs'}</NavLink>}
           {user.isMaster && <NavLink to="/admin">Admin</NavLink>}
         </nav>
         <div className="who">
@@ -36,6 +38,7 @@ function Shell() {
           <Route path="/build/:id" element={<Builder />} />
           <Route path="/quotes" element={<QuoteList />} />
           <Route path="/quote/:id" element={<QuoteView />} />
+          <Route path="/team" element={user.org === 'idcube' ? <Team /> : <Navigate to="/" />} />
           <Route path="/admin" element={user.isMaster ? <Admin /> : <Navigate to="/" />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>

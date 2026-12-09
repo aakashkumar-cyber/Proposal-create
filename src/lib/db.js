@@ -4,8 +4,8 @@ import { CATALOGUE_VERSION, TERMS_VERSION, defaultCatalogue, ls } from './core'
 
 // A stored catalogue from an older structure is replaced by the built-in list (terms/GST are kept).
 const current = c => {
-  if (c && c.version === CATALOGUE_VERSION) return c.termsVersion === TERMS_VERSION ? c : { ...c, terms: defaultCatalogue().terms, termsVersion: TERMS_VERSION }
   const d = defaultCatalogue()
+  if (c && c.version === CATALOGUE_VERSION) return { ...c, subscriptions: c.subscriptions?.length ? c.subscriptions : d.subscriptions, ...(c.termsVersion === TERMS_VERSION ? {} : { terms: d.terms, termsVersion: TERMS_VERSION }) }
   return c ? { ...d, terms: d.terms, gst: c.gst ?? d.gst } : d
 }
 export async function getCatalogue() {
@@ -34,14 +34,14 @@ export async function getQuote(id) {
 //  - SI / external user: none listed (their proposals belong to the sales person they named)
 //  - SI master         : proposals created by SI users
 export async function listQuotes(u) {
-  if (u.org === 'si' && !u.isMaster) return []
   let r
+  const siOnly = u.org === 'si' && !u.isMaster
   if (!live) {
-    const match = u.org === 'idcube' ? (u.isMaster ? () => true : q => q.salesEmail === u.email) : q => q.org === 'si'
+    const match = u.org === 'idcube' ? (u.isMaster ? () => true : q => q.salesEmail === u.email) : siOnly ? q => q.ownerEmail === u.email : q => q.org === 'si'
     r = Object.values(ls.get('quotes', {})).filter(match)
   } else {
     const col = collection(fs, 'quotes')
-    const qy = u.org === 'idcube' ? (u.isMaster ? col : query(col, where('salesEmail', '==', u.email))) : query(col, where('org', '==', 'si'))
+    const qy = u.org === 'idcube' ? (u.isMaster ? col : query(col, where('salesEmail', '==', u.email))) : siOnly ? query(col, where('ownerEmail', '==', u.email)) : query(col, where('org', '==', 'si'))
     r = (await getDocs(qy)).docs.map(d => d.data())
   }
   return r.sort((a, b) => b.updatedAt - a.updatedAt)
@@ -74,4 +74,32 @@ export async function listUsers(viewer) {
 export async function removeUser(email) {
   if (!live) { const all = ls.get('users', {}); delete all[email]; return ls.set('users', all) }
   await deleteDoc(doc(fs, 'users', email))
+}
+
+// invitations: a sales person grants an SI access (org 'si'); the master can also add extra IDCUBE users (org 'idcube')
+export async function getInvite(email) {
+  email = email.toLowerCase()
+  if (!live) return ls.get('invites', {})[email] || null
+  const s = await getDoc(doc(fs, 'invites', email))
+  return s.exists() ? s.data() : null
+}
+export async function addInvite(inv) {
+  const v = { ...inv, email: inv.email.toLowerCase(), createdAt: Date.now() }
+  if (!live) { const all = ls.get('invites', {}); all[v.email] = v; ls.set('invites', all); return v }
+  await setDoc(doc(fs, 'invites', v.email), v)
+  return v
+}
+export async function listInvites(u) {
+  let r
+  if (!live) r = Object.values(ls.get('invites', {})).filter(i => u.isMaster || i.salesEmail === u.email)
+  else {
+    const col = collection(fs, 'invites')
+    r = (await getDocs(u.isMaster ? col : query(col, where('salesEmail', '==', u.email)))).docs.map(d => d.data())
+  }
+  return r.sort((a, b) => b.createdAt - a.createdAt)
+}
+export async function removeInvite(email) {
+  email = email.toLowerCase()
+  if (!live) { const all = ls.get('invites', {}); delete all[email]; return ls.set('invites', all) }
+  await deleteDoc(doc(fs, 'invites', email))
 }
