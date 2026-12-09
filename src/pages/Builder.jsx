@@ -92,7 +92,7 @@ export default function Builder() {
                     {q.facilities.length > 1 && <button className="btn danger sm" style={{ alignSelf: 'flex-end' }} onClick={() => { set({ facilities: q.facilities.filter(f => f.id !== fac.id) }); setFi(0) }}>Remove</button>}
                   </div>
                 )}
-                <Catalogue items={cat.items} fac={fac} setFac={setFac} />
+                <Catalogue items={cat.items.filter(i => !i.hidden || fac.lines.some(l => l.id === i.id))} fac={fac} setFac={setFac} />
               </div>
               <Side fac={fac} q={q} T={T} />
             </div>

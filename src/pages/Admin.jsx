@@ -68,7 +68,7 @@ export default function Admin() {
       {isIdc && cat && (
         <div className="card">
           <div className="row" style={{ justifyContent: 'space-between' }}>
-            <div><h3>Item catalogue &amp; prices</h3><p className="muted" style={{ margin: '4px 0 0' }}>{cat.items.length} items. Import your Excel/CSV or edit prices below.</p></div>
+            <div><h3>Item catalogue &amp; prices</h3><p className="muted" style={{ margin: '4px 0 0' }}>{cat.items.length} items ({cat.items.filter(i => i.hidden).length} hidden). Import your Excel/CSV or edit below. Hidden items are not offered when building a proposal. Click Save changes to apply.</p></div>
             <div className="row">
               <label className="btn ghost sm">Import Excel/CSV<input type="file" accept=".xlsx,.xls,.csv" hidden onChange={importFile} /></label>
               <button className="btn ghost sm" onClick={() => { if (confirm('Reset to the built-in list?')) { setCat(defaultCatalogue()); saveCatalogue(defaultCatalogue()) } }}>Reset</button>
@@ -77,14 +77,15 @@ export default function Admin() {
           </div>
           <div style={{ overflowX: 'auto', marginTop: 16 }}>
             <table className="tbl">
-              <thead><tr><th>Type</th><th>Heading</th><th>Name</th><th>Description</th><th className="r">Price</th><th className="r">Discount %</th></tr></thead>
+              <thead><tr><th>Type</th><th>Heading</th><th>Name</th><th>Description</th><th className="r">Price</th><th className="r">Discount %</th><th className="c">Visible</th></tr></thead>
               <tbody>
                 {cat.items.map(i => (
-                  <tr key={i.id}>
+                  <tr key={i.id} style={i.hidden ? { opacity: .5 } : undefined}>
                     <td>{i.type}</td><td>{i.group}{i.sub !== i.group ? ' / ' + i.sub : ''}</td><td>{i.name}</td>
                     <td><input style={{ width: 240, padding: 6, border: '1px solid var(--line)', borderRadius: 8 }} value={i.description} onChange={e => upd(i.id, { description: e.target.value })} /></td>
                     <td className="r"><input type="number" style={{ width: 100, padding: 6, border: '1px solid var(--line)', borderRadius: 8, textAlign: 'right' }} value={i.price} onChange={e => upd(i.id, { price: +e.target.value })} title={inr(i.price)} /></td>
                     <td className="r"><input type="number" min="0" max="100" step="0.5" style={{ width: 80, padding: 6, border: '1px solid var(--line)', borderRadius: 8, textAlign: 'right' }} value={i.discount || 0} onChange={e => upd(i.id, { discount: Math.min(100, Math.max(0, +e.target.value)) })} /></td>
+                    <td className="c"><button className={'btn sm ' + (i.hidden ? 'ghost' : 'go')} style={{ minWidth: 84 }} onClick={() => upd(i.id, { hidden: !i.hidden })}>{i.hidden ? 'Hidden' : 'Visible'}</button></td>
                   </tr>
                 ))}
               </tbody>
