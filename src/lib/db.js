@@ -84,17 +84,23 @@ export async function getInvite(email) {
   return s.exists() ? s.data() : null
 }
 export async function addInvite(inv) {
-  const v = { ...inv, email: inv.email.toLowerCase(), createdAt: Date.now() }
+  const v = { status: 'active', ...inv, email: inv.email.toLowerCase(), createdAt: inv.createdAt || Date.now() }
   if (!live) { const all = ls.get('invites', {}); all[v.email] = v; ls.set('invites', all); return v }
-  await setDoc(doc(fs, 'invites', v.email), v)
+  await setDoc(doc(fs, 'invites', v.email), JSON.parse(JSON.stringify(v)))
   return v
 }
+// Grant / revoke keeps the record (status 'active' | 'revoked') so a revoked person stays revoked.
+export const setInviteStatus = async (email, status) => addInvite({ ...(await getInvite(email)), status, statusAt: Date.now() })
 export async function listInvites(u) {
   let r
-  if (!live) r = Object.values(ls.get('invites', {})).filter(i => u.isMaster || i.salesEmail === u.email)
+  if (!live) r = Object.values(ls.get('invites', {})).filter(i => u.isMaster || i.salesEmail === u.email || i.invitedBy === u.email)
   else {
     const col = collection(fs, 'invites')
-    r = (await getDocs(u.isMaster ? col : query(col, where('salesEmail', '==', u.email)))).docs.map(d => d.data())
+    if (u.isMaster) r = (await getDocs(col)).docs.map(d => d.data())
+    else {
+      const [a, b] = await Promise.all([getDocs(query(col, where('salesEmail', '==', u.email))), getDocs(query(col, where('invitedBy', '==', u.email)))])
+      const m = {}; [...a.docs, ...b.docs].forEach(d => { m[d.id] = d.data() }); r = Object.values(m)
+    }
   }
   return r.sort((a, b) => b.createdAt - a.createdAt)
 }

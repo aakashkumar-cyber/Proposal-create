@@ -12,11 +12,14 @@ export const useAuth = () => useContext(Ctx)
 // Who may use the app: the masters, the listed IDCUBE team, and anyone a sales person (or the master) has invited.
 const team = new Set(teamList.map(t => t.email.toLowerCase()))
 async function accessOf(email) {
-  if (masters.idcube.includes(email) || team.has(email)) return { org: 'idcube', salesEmail: email }
+  if (masters.idcube.includes(email)) return { org: 'idcube', salesEmail: email }
   if (masters.si.includes(email)) return { org: 'si', salesEmail: '' }
   const inv = await getInvite(email)
-  if (!inv) return null
-  return inv.org === 'idcube' ? { org: 'idcube', salesEmail: email } : { org: 'si', salesEmail: inv.salesEmail }
+  if (inv) {
+    if (inv.status === 'revoked') return null
+    return inv.org === 'idcube' ? { org: 'idcube', salesEmail: email } : { org: 'si', salesEmail: inv.salesEmail }
+  }
+  return team.has(email) ? { org: 'idcube', salesEmail: email } : null
 }
 const NO_ACCESS = email => email + ' does not have access to this app yet. Please ask your IDCUBE sales contact to invite you.'
 

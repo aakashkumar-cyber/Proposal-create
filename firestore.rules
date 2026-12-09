@@ -9,10 +9,13 @@ service cloud.firestore {
     function inv(e) { return get(/databases/$(database)/documents/invites/$(e)).data; }
     function hasInv(e) { return exists(/databases/$(database)/documents/invites/$(e)); }
 
-    // IDCUBE team (src/data/team.json) + any IDCUBE user the master added as an invite
-    function team() { return signed() && (me() in ['venkatesan@idcubesystems.com', 'gautham@idcubesystems.com', 'dileep.arya@idcubesystems.com', 'parveen@idcubesystems.com', 'siddharth.choudhary@idcubesystems.com', 'ravi@idcubesystems.com', 'veena@idcubesystems.com', 'sravan@idcubesystems.com', 'salman@idcubesystems.com', 'mahesh.gunjikar@idcubesystems.com', 'vishwas@idcubesystems.com', 'nishant@idcubesystems.com', 'rishi@idcubesystems.com', 'divyakant@idcubesystems.com'] || idcMaster() || (hasInv(me()) && inv(me()).org == 'idcube')); }
-    // an SI invited by a sales person
-    function siOk() { return signed() && hasInv(me()) && inv(me()).org == 'si'; }
+    function invOk(e) { return hasInv(e) && inv(e).get('status', 'active') != 'revoked'; }
+    function domainOk(e) { return e.matches('.*@idcubesystems[.]com'); }
+
+    // IDCUBE team: the master, people the master added or synced into invites (status active), or the original list until they are synced
+    function team() { return signed() && (idcMaster() || (hasInv(me()) ? (invOk(me()) && inv(me()).org == 'idcube') : me() in ['venkatesan@idcubesystems.com', 'gautham@idcubesystems.com', 'dileep.arya@idcubesystems.com', 'parveen@idcubesystems.com', 'siddharth.choudhary@idcubesystems.com', 'ravi@idcubesystems.com', 'veena@idcubesystems.com', 'sravan@idcubesystems.com', 'salman@idcubesystems.com', 'mahesh.gunjikar@idcubesystems.com', 'vishwas@idcubesystems.com', 'nishant@idcubesystems.com', 'rishi@idcubesystems.com', 'divyakant@idcubesystems.com'])); }
+    // an SI invited by a team member, not revoked
+    function siOk() { return signed() && invOk(me()) && inv(me()).org == 'si'; }
     function allowed() { return team() || siOk() || siMaster(); }
 
     match /config/{d} {
@@ -23,9 +26,10 @@ service cloud.firestore {
     // invitations: sales people grant SIs access
     match /invites/{email} {
       allow get: if signed() && (me() == email || team() || siMaster());
-      allow list: if signed() && (resource.data.salesEmail == me() || idcMaster());
-      allow create, update: if team() && (idcMaster() || (request.resource.data.org == 'si' && request.resource.data.salesEmail == me()));
-      allow delete: if signed() && (resource.data.salesEmail == me() || idcMaster());
+      allow list: if signed() && (resource.data.salesEmail == me() || resource.data.invitedBy == me() || idcMaster());
+      allow create: if team() && (idcMaster() || (request.resource.data.org == 'si' && request.resource.data.invitedBy == me() && domainOk(request.resource.data.salesEmail)));
+      allow update: if idcMaster() || (team() && resource.data.invitedBy == me() && request.resource.data.org == 'si' && request.resource.data.invitedBy == me() && domainOk(request.resource.data.salesEmail));
+      allow delete: if signed() && (resource.data.invitedBy == me() || resource.data.salesEmail == me() || idcMaster());
     }
 
     // one document per user, created at first sign-in (only for people who have access)
