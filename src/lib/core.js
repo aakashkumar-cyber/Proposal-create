@@ -37,19 +37,19 @@ export const ls = {
 }
 
 // bump when the item structure changes: older stored catalogues are then replaced by the built-in list
-export const CATALOGUE_VERSION = 2
+export const CATALOGUE_VERSION = 3
 // Dynamic QR & BLE credential subscription: the sales person picks ONE of these per facility
 export const SUB_GROUP = 'Subscription'
 export const defaultSubscriptions = () => [
-  { id: 'sub-user', type: 'Software', group: SUB_GROUP, sub: SUB_GROUP, name: 'Dynamic QR & BLE credential - subscription per user (per year)', short: 'Per user', unit: 'user', period: 'per year', price: 100, discount: 0, description: 'Billed on the number of users enrolled for Dynamic QR / BLE credentials. Renews yearly.' },
-  { id: 'sub-credential', type: 'Software', group: SUB_GROUP, sub: SUB_GROUP, name: 'Dynamic QR & BLE credential - per mobile credential (lifetime, one time)', short: 'Per mobile credential', unit: 'mobile credential', period: 'lifetime, one time', price: 150, discount: 0, description: 'One-time charge for each mobile credential issued. Valid for the lifetime of the credential.' },
-  { id: 'sub-reader', type: 'Software', group: SUB_GROUP, sub: SUB_GROUP, name: 'Dynamic QR & BLE credential - reader based (per reader, per year)', short: 'Per reader', unit: 'reader', period: 'per year', price: 1000, discount: 0, description: 'Billed per reader, regardless of the number of users. Renews yearly.' },
+  { id: 'sub-user', type: 'Software', group: SUB_GROUP, sub: SUB_GROUP, name: 'Dynamic QR & BLE credential - subscription per user (per year)', short: 'Per user', uom: 'Per user per annum', unit: 'user', period: 'per year', price: 100, discount: 0, description: 'Billed on the number of users enrolled for Dynamic QR / BLE credentials. Renews yearly.' },
+  { id: 'sub-credential', type: 'Software', group: SUB_GROUP, sub: SUB_GROUP, name: 'Dynamic QR & BLE credential - per mobile credential (lifetime, one time)', short: 'Per mobile credential', uom: 'Per credential (lifetime)', unit: 'mobile credential', period: 'lifetime, one time', price: 150, discount: 0, description: 'One-time charge for each mobile credential issued. Valid for the lifetime of the credential.' },
+  { id: 'sub-reader', type: 'Software', group: SUB_GROUP, sub: SUB_GROUP, name: 'Dynamic QR & BLE credential - reader based (per reader, per year)', short: 'Per reader', uom: 'Per reader per annum', unit: 'reader', period: 'per year', price: 1000, discount: 0, description: 'Billed per reader, regardless of the number of users. Renews yearly.' },
 ]
 // The credentials themselves; the billing model above is offered only once one of them is selected
 export const CRED_GROUP = 'Credential'
 export const defaultCredentials = () => [
-  { id: 'cred-qr', type: 'Software', group: CRED_GROUP, sub: CRED_GROUP, name: 'Dynamic QR credential', price: 0, discount: 0, description: 'Time-based dynamic QR code on the user phone, read at the reader.' },
-  { id: 'cred-ble', type: 'Software', group: CRED_GROUP, sub: CRED_GROUP, name: 'Bluetooth (BLE) credential', price: 0, discount: 0, description: 'Mobile credential that opens doors over Bluetooth Low Energy.' },
+  { id: 'cred-qr', type: 'Software', group: CRED_GROUP, sub: CRED_GROUP, name: 'Dynamic QR credential', uom: 'Per user', price: 0, discount: 0, description: 'Time-based dynamic QR code on the user phone, read at the reader.' },
+  { id: 'cred-ble', type: 'Software', group: CRED_GROUP, sub: CRED_GROUP, name: 'Bluetooth (BLE) credential', uom: 'Per user', price: 0, discount: 0, description: 'Mobile credential that opens doors over Bluetooth Low Energy.' },
 ]
 export const defaultCatalogue = () => ({ version: CATALOGUE_VERSION, termsVersion: TERMS_VERSION, items: defaultItems, credentials: defaultCredentials(), subscriptions: defaultSubscriptions(), terms: DEFAULT_TERMS, gst: 18 })
 
@@ -61,7 +61,7 @@ export const inr = (n, pdf = false) =>
 export const newFacility = (name = '') => ({ id: uid(), name, lines: [] })
 
 export const lineFromItem = (it, qty = 1) => ({
-  id: it.id, name: it.name, type: it.type, group: it.group, sub: it.sub, price: it.price, discount: it.discount || 0, qty,
+  id: it.id, name: it.name, type: it.type, group: it.group, sub: it.sub, uom: it.uom || '', price: it.price, discount: it.discount || 0, qty,
 })
 
 // money maths for one line: list amount, item discount, net amount

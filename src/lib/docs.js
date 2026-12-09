@@ -31,12 +31,12 @@ export function docModel(q, type) {
   return { ...t, title: t.label, ref: q.ref, meta, sections, T, q, summary: consolidated(q), partyLabel }
 }
 
-const heads = m => (m.prices ? ['#', 'Item', 'Type', 'Qty', 'Unit price', 'Disc.', 'Amount'] : ['#', 'Item', 'Type', 'Qty'])
+const heads = m => (m.prices ? ['#', 'Item', 'Type', 'Qty', 'UoM', 'Unit price', 'Disc.', 'Amount'] : ['#', 'Item', 'Type', 'Qty', 'UoM'])
 const pct = d => (d ? d + '%' : '-')
 export const rowsOf = (m, lines, pdf) =>
   lines.map((l, i) => (m.prices
-    ? [i + 1, l.name, l.type, l.qty, inr(l.price, pdf), pct(l.discount), inr(lineNet(l), pdf)]
-    : [i + 1, l.name, l.type, l.qty]))
+    ? [i + 1, l.name, l.type, l.qty, l.uom || '-', inr(l.price, pdf), pct(l.discount), inr(lineNet(l), pdf)]
+    : [i + 1, l.name, l.type, l.qty, l.uom || '-']))
 export const tableHeads = heads
 
 export function totalsRows(m, pdf) {
@@ -69,8 +69,8 @@ export function makePdf(m) {
   })
   y = d.lastAutoTable.finalY + 14
   const cs = m.prices
-    ? { 0: { cellWidth: 24 }, 2: { cellWidth: 56 }, 3: { halign: 'center', cellWidth: 32 }, 4: { halign: 'right', cellWidth: 70 }, 5: { halign: 'right', cellWidth: 42 }, 6: { halign: 'right', cellWidth: 76 } }
-    : { 0: { cellWidth: 30 }, 2: { cellWidth: 80 }, 3: { halign: 'center', cellWidth: 50 } }
+    ? { 0: { cellWidth: 22 }, 2: { cellWidth: 50 }, 3: { halign: 'center', cellWidth: 28 }, 4: { cellWidth: 62 }, 5: { halign: 'right', cellWidth: 60 }, 6: { halign: 'right', cellWidth: 36 }, 7: { halign: 'right', cellWidth: 68 } }
+    : { 0: { cellWidth: 30 }, 2: { cellWidth: 70 }, 3: { halign: 'center', cellWidth: 44 }, 4: { cellWidth: 100 } }
   m.sections.forEach(s => {
     if (s.name) { d.setFont('helvetica', 'bold'); d.setFontSize(12); d.setTextColor(...NAVY); d.text(s.name, 40, y + 4); y += 10 }
     autoTable(d, {
@@ -87,7 +87,7 @@ export function makePdf(m) {
   if (m.sections.length > 1 && !m.prices) {
     d.setFont('helvetica', 'bold'); d.setFontSize(12); d.setTextColor(...NAVY); d.text('Consolidated quantities (all facilities)', 40, y + 4)
     autoTable(d, {
-      startY: y + 12, head: [['#', 'Item', 'Type', 'Qty']], body: rowsOf(m, m.summary, true),
+      startY: y + 12, head: [['#', 'Item', 'Type', 'Qty', 'UoM']], body: rowsOf(m, m.summary, true),
       headStyles: { fillColor: TEAL }, styles: { fontSize: 9, cellPadding: 5 }, columnStyles: cs, margin: { left: 40, right: 40 },
     })
     y = d.lastAutoTable.finalY + 14
@@ -131,8 +131,8 @@ const cell = (text, o = {}) =>
   })
 
 function wordTable(m, lines, head) {
-  const widths = m.prices ? [5, 36, 12, 7, 16, 9, 15] : [8, 62, 18, 12]
-  const right = i => m.prices && i >= 4
+  const widths = m.prices ? [4, 29, 10, 6, 14, 13, 9, 15] : [6, 50, 14, 10, 20]
+  const right = i => m.prices && i >= 5
   return new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
     rows: [

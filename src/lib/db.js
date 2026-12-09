@@ -6,7 +6,7 @@ import { CATALOGUE_VERSION, TERMS_VERSION, defaultCatalogue, ls } from './core'
 const current = c => {
   const d = defaultCatalogue()
   if (c && c.version === CATALOGUE_VERSION) return { ...c, subscriptions: c.subscriptions?.length ? c.subscriptions : d.subscriptions, credentials: c.credentials?.length ? c.credentials : d.credentials, ...(c.termsVersion === TERMS_VERSION ? {} : { terms: d.terms, termsVersion: TERMS_VERSION }) }
-  return c ? { ...d, terms: d.terms, gst: c.gst ?? d.gst } : d
+  return c ? { ...d, terms: d.terms, gst: c.gst ?? d.gst, subscriptions: c.subscriptions?.length ? c.subscriptions : d.subscriptions, credentials: c.credentials?.length ? c.credentials : d.credentials } : d
 }
 export async function getCatalogue() {
   if (!live) return current(ls.get('catalogue', null))

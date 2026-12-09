@@ -209,7 +209,7 @@ function Subscription({ creds, items, fac, setFac }) {
             return (
               <motion.div layout key={it.id} className={'item ' + (on ? 'sel' : '')} whileTap={{ scale: 0.98 }} onClick={() => !on && pick(it)}>
                 <div className="nm"><span>{it.short}</span>{on && <motion.span className="tick" initial={{ scale: 0 }} animate={{ scale: 1 }}>{'✓'}</motion.span>}</div>
-                <div className="pr">{inr(it.price)} <span className="muted" style={{ fontSize: 12 }}>/ {it.unit}, {it.period}</span></div>
+                <div className="pr">{inr(it.price)}<span className="uom"> / {it.uom}</span></div>
                 <AnimatePresence>
                   {on && sel && (
                     <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ overflow: 'hidden' }} className="xp">
@@ -279,7 +279,7 @@ function Catalogue({ items, fac, setFac }) {
                 <motion.div layout key={it.id} className={'item ' + (n ? 'sel' : '')} whileTap={{ scale: 0.98 }} onClick={() => !n && setQty(it, 1)}>
                   <div className="nm"><span>{it.name}</span>{n > 0 && <motion.span className="tick" initial={{ scale: 0 }} animate={{ scale: 1 }}>{'✓'}</motion.span>}</div>
                   <div className="pr">
-                    {discOf(it) > 0 ? <><s className="was">{inr(it.price)}</s> {inr(it.price * (1 - discOf(it) / 100))} <span className="off">{discOf(it)}% off</span></> : inr(it.price)}
+                    {discOf(it) > 0 ? <><s className="was">{inr(it.price)}</s> {inr(it.price * (1 - discOf(it) / 100))} <span className="off">{discOf(it)}% off</span></> : inr(it.price)}{it.uom && <span className="uom"> / {it.uom}</span>}
                   </div>
                   <AnimatePresence>
                     {n > 0 && (
