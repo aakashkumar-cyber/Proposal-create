@@ -74,9 +74,6 @@ export default function Builder() {
               <label className="field"><span>{partyLabel} *</span><input autoFocus value={q.party} onChange={e => set({ party: e.target.value })} /></label>
               <label className="field"><span>Project name</span><input value={q.project} onChange={e => set({ project: e.target.value })} placeholder="e.g. Head office access control" /></label>
               {q.mode === 'single' && <label className="field"><span>Premises name *</span><input value={q.facilities[0].name} onChange={e => setQ(p => ({ ...p, facilities: [{ ...p.facilities[0], name: e.target.value }] }))} /></label>}
-              <div className="grid2">
-                <label className="field"><span>Recipient email</span><input type="email" value={q.contactEmail} onChange={e => set({ contactEmail: e.target.value })} /></label>
-              </div>
             </div>
           )}
 
