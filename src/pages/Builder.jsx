@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Page, AnimatedNumber, Paper } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { getCatalogue, getQuote, saveQuote } from '../lib/db'
-import { CORE_GROUPS, inr, lineFromItem, newFacility, totals, uid } from '../lib/core'
+import { CORE_GROUPS, defaultSubscriptions, inr, lineFromItem, newFacility, totals, uid } from '../lib/core'
 import { docModel } from '../lib/docs'
 import { track } from '../lib/track'
 import Ring from '../components/Ring'
@@ -174,7 +174,17 @@ function Side({ fac, q, T }) {
 
 function Catalogue({ items, fac, setFac }) {
   const qty = id => fac.lines.find(l => l.id === id)?.qty || 0
-  const setQty = (it, n) => {
+  // Dynamic QR & BLE credentials are priced by the billing model chosen for this facility
+  const models = defaultSubscriptions()
+  const mdl = models.find(m => m.id === fac.credModel) || models[0]
+  const isCred = it => QRBLE.includes(it.sub)
+  const priced = it => (isCred(it) ? { ...it, price: mdl.price, uom: mdl.uom } : it)
+  const pickModel = m => {
+    const ids = new Set(items.filter(isCred).map(i => i.id))
+    setFac({ credModel: m.id, lines: fac.lines.map(l => (ids.has(l.id) ? { ...l, price: m.price, uom: m.uom } : l)) })
+  }
+  const setQty = (raw, n) => {
+    const it = priced(raw)
     const rest = fac.lines.filter(l => l.id !== it.id)
     const old = fac.lines.find(l => l.id === it.id)
     setFac({ lines: n > 0 ? [...rest, { ...lineFromItem(it, n), discount: old ? old.discount : it.discount || 0 }] : rest })
@@ -184,7 +194,7 @@ function Catalogue({ items, fac, setFac }) {
   // select / clear a whole list of items at once (keeps quantities already chosen)
   const setMany = (list, on) => {
     const ids = new Set(list.map(i => i.id))
-    setFac({ lines: on ? [...fac.lines, ...list.filter(i => !qty(i.id)).map(i => lineFromItem(i, 1))] : fac.lines.filter(l => !ids.has(l.id)) })
+    setFac({ lines: on ? [...fac.lines, ...list.filter(i => !qty(i.id)).map(i => lineFromItem(priced(i), 1))] : fac.lines.filter(l => !ids.has(l.id)) })
   }
   const groups = useMemo(() => {
     const order = [...CORE_GROUPS]
@@ -195,10 +205,11 @@ function Catalogue({ items, fac, setFac }) {
     return arr.sort((a, b) => rank(a) - rank(b))
   }, [items])
   const qrble = items.filter(i => QRBLE.includes(i.sub))
-  const card = it => {
+  const card = raw => {
+    const it = priced(raw)
     const n = qty(it.id)
     return (
-      <motion.div layout key={it.id} className={'item ' + (n ? 'sel' : '')} whileTap={{ scale: 0.98 }} onClick={() => !n && setQty(it, 1)}>
+      <motion.div layout key={it.id} className={'item ' + (n ? 'sel' : '')} whileTap={{ scale: 0.98 }} onClick={() => !n && setQty(raw, 1)}>
         <div className="nm"><span>{it.name}</span>{n > 0 && <motion.span className="tick" initial={{ scale: 0 }} animate={{ scale: 1 }}>{'✓'}</motion.span>}</div>
         <div className="pr">
           {discOf(it) > 0 ? <><s className="was">{inr(it.price)}</s> {inr(it.price * (1 - discOf(it) / 100))} <span className="off">{discOf(it)}% off</span></> : inr(it.price)}{it.uom && <span className="uom"> / {it.uom}</span>}
@@ -243,12 +254,12 @@ function Catalogue({ items, fac, setFac }) {
       ))}
     </motion.div>
   ))}
-  {qrble.length > 0 && <QrBle items={qrble} qty={qty} card={card} setMany={setMany} />}
+  {qrble.length > 0 && <QrBle items={qrble} qty={qty} card={card} setMany={setMany} models={models} mdl={mdl} pickModel={pickModel} />}
   </>
 }
 
 // Dynamic QR & BLE subscription: Dynamic QR credential, and Bluetooth (BLE) credential which asks for the credential type
-function QrBle({ items, qty, card, setMany }) {
+function QrBle({ items, qty, card, setMany, models, mdl, pickModel }) {
   const ble = items.filter(i => i.sub === BLE_FAMILY)
   const qr = items.filter(i => i.sub !== BLE_FAMILY)
   const [open, setOpen] = useState(ble.some(i => qty(i.id) > 0))
@@ -257,12 +268,23 @@ function QrBle({ items, qty, card, setMany }) {
     <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ duration: .45 }}>
       <div className="sec-h"><h3>Dynamic QR &amp; BLE subscription</h3><span className="tag">Software</span></div>
       <div className="family">
+        <div className="sub-h"><span>Billing model</span><em>one per facility</em></div>
+        <div className="items">
+          {models.map(m => (
+            <motion.div key={m.id} layout className={'item ' + (m.id === mdl.id ? 'sel' : '')} whileTap={{ scale: 0.98 }} onClick={() => pickModel(m)}>
+              <div className="nm"><span>{m.short}</span>{m.id === mdl.id && <motion.span className="tick" initial={{ scale: 0 }} animate={{ scale: 1 }}>{'✓'}</motion.span>}</div>
+              <div className="pr">{inr(m.price)}<span className="uom"> / {m.uom}</span></div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+      <div className="family">
         <div className="sub-h"><span>Credential</span><em>choose any</em></div>
         <div className="items">
           {ble.length > 0 && (
             <motion.div layout className={'item ' + (on ? 'sel' : '')} whileTap={{ scale: 0.98 }} onClick={() => { if (on) { setMany(ble, false); setOpen(false) } else setOpen(true) }}>
               <div className="nm"><span>Bluetooth (BLE) credential</span>{on && <motion.span className="tick" initial={{ scale: 0 }} animate={{ scale: 1 }}>{'✓'}</motion.span>}</div>
-              <div className="pr uom">{on ? 'Choose the credential type below' : 'Click to choose the credential type'}</div>
+              <div className="pr">{inr(mdl.price)}<span className="uom"> / {mdl.uom}</span></div>
             </motion.div>
           )}
           {qr.map(card)}
