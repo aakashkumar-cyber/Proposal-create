@@ -21,7 +21,7 @@ async function accessOf(email) {
   }
   return team.has(email) ? { org: 'idcube', salesEmail: email } : null
 }
-const NO_ACCESS = email => email + ' does not have access to this app yet. Please ask your IDCUBE sales contact to invite you.'
+const NO_ACCESS = email => email + ' does not have access yet. Please ask your sales contact to add you.'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(undefined)

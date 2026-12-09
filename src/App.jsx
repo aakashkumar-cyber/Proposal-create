@@ -26,7 +26,7 @@ function Shell() {
           {user.isMaster && <NavLink to="/admin">Admin</NavLink>}
         </nav>
         <div className="who">
-          <span className={'chip ' + user.org}>{user.org === 'idcube' ? 'IDCUBE' : 'SI'}{user.isMaster ? ' Master' : ''}</span>
+          <span className={'chip ' + user.org}>{user.isMaster ? 'Owner' : user.org === 'idcube' ? 'Team' : 'Partner'}</span>
           <span className="muted">{user.name}</span>
           <button className="btn ghost sm" onClick={logout}>Sign out</button>
         </div>

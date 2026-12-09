@@ -9,7 +9,7 @@ const Line = ({ l }) => <div className="revline"><span>{l.name} <em>x {l.qty}</e
 
 function Row({ open, setOpen, k, label, total, children }) {
   return (
-    <div className="rev">
+    <div className="revrow">
       <button className={'revhead ' + (open === k ? 'on' : '')} onClick={() => setOpen(open === k ? '' : k)} aria-expanded={open === k}>
         <span>{label}</span><b>{inr(total)}</b><i>{open === k ? '▴' : '▾'}</i>
       </button>

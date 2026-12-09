@@ -36,8 +36,8 @@ export default function Login() {
         <motion.div className="card" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
           {(
             <form onSubmit={e => { e.preventDefault(); a.signIn(email) }}>
-              <h2 style={{ marginBottom: 4 }}>Welcome</h2>
-              <p className="muted" style={{ marginTop: 0 }}>Enter your email. We'll verify it with your Google account. Access is for the IDCUBE team and System Integrators invited by them.</p>
+              <h2 style={{ marginBottom: 4 }}>Hello there</h2>
+              <p className="muted" style={{ marginTop: 0 }}>Enter your email and we'll confirm it with Google.</p>
               {a.error && <div className="err">{a.error}</div>}
               {!a.live && <div className="err" style={{ background: '#fff7e0', color: '#7a5200' }}><b>Demo mode</b> - Google sign-in is not connected yet, so the email is accepted without verification and data stays in this browser.</div>}
               <label className="field"><span>Email</span><input autoFocus type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@company.com" /></label>
