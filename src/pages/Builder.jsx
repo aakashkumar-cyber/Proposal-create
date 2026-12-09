@@ -4,13 +4,15 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Page, AnimatedNumber, Paper } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { getCatalogue, getQuote, saveQuote } from '../lib/db'
-import { CORE_GROUPS, CRED_GROUP, SUB_GROUP, inr, lineFromItem, newFacility, totals, uid } from '../lib/core'
+import { CORE_GROUPS, inr, lineFromItem, newFacility, totals, uid } from '../lib/core'
 import { docModel } from '../lib/docs'
 import { track } from '../lib/track'
 import Ring from '../components/Ring'
 import Revenue from '../components/Revenue'
 import { fireConfetti } from '../components/fx'
 
+const BLE_FAMILY = 'Bluetooth Credentials'
+const QRBLE = [BLE_FAMILY, 'Dynamic QR Credentials']
 const STEPS = ['Details', 'Build solution', 'Review & save']
 
 export default function Builder() {
@@ -94,7 +96,6 @@ export default function Builder() {
                   </div>
                 )}
                 <Catalogue items={cat.items.filter(i => !i.hidden || fac.lines.some(l => l.id === i.id))} fac={fac} setFac={setFac} />
-                <Subscription creds={cat.credentials} items={cat.subscriptions} fac={fac} setFac={setFac} />
               </div>
               <Side fac={fac} q={q} T={T} />
             </div>
@@ -171,73 +172,6 @@ function Side({ fac, q, T }) {
   )
 }
 
-// Dynamic QR & BLE credential subscription: one model per facility
-function Subscription({ creds, items, fac, setFac }) {
-  const cur = fac.lines.find(l => l.group === SUB_GROUP)
-  const hasCred = fac.lines.some(l => l.group === CRED_GROUP)
-  const toggleCred = it => {
-    const on = fac.lines.some(l => l.id === it.id)
-    let lines = on ? fac.lines.filter(l => l.id !== it.id) : [...fac.lines, lineFromItem(it, 1)]
-    if (!lines.some(l => l.group === CRED_GROUP)) lines = lines.filter(l => l.group !== SUB_GROUP)
-    setFac({ lines })
-  }
-  const pick = it => setFac({ lines: [...fac.lines.filter(l => l.group !== SUB_GROUP), { ...lineFromItem(it, cur?.qty || 1), discount: it.discount || 0 }] })
-  const patch = p => setFac({ lines: fac.lines.map(l => (l.group === SUB_GROUP ? { ...l, ...p } : l)) })
-  const sel = items.find(i => i.id === cur?.id)
-  return (
-    <div>
-      <div className="sec-h"><h3>Dynamic QR &amp; BLE subscription</h3><span className="tag">Software</span><span className="muted" style={{ fontSize: 13 }}>optional - choose the credential(s), then a billing model</span></div>
-      <div className="family">
-        <div className="sub-h"><span>Credential</span><em>choose any</em></div>
-        <div className="items">
-          {creds.map(it => {
-            const on = fac.lines.some(l => l.id === it.id)
-            return (
-              <motion.div layout key={it.id} className={'item ' + (on ? 'sel' : '')} whileTap={{ scale: 0.98 }} onClick={() => toggleCred(it)}>
-                <div className="nm"><span>{it.name}</span>{on && <motion.span className="tick" initial={{ scale: 0 }} animate={{ scale: 1 }}>{'✓'}</motion.span>}</div>
-                {on && it.description && <div className="desc" style={{ marginTop: 6 }}>{it.description}</div>}
-              </motion.div>
-            )
-          })}
-        </div>
-      </div>
-      {hasCred && <div className="family">
-        <div className="sub-h"><span>Billing model</span><em>choose 1 of {items.length}</em></div>
-        <div className="items">
-          {items.map(it => {
-            const on = cur?.id === it.id
-            return (
-              <motion.div layout key={it.id} className={'item ' + (on ? 'sel' : '')} whileTap={{ scale: 0.98 }} onClick={() => !on && pick(it)}>
-                <div className="nm"><span>{it.short}</span>{on && <motion.span className="tick" initial={{ scale: 0 }} animate={{ scale: 1 }}>{'✓'}</motion.span>}</div>
-                <div className="pr">{inr(it.price)}<span className="uom"> / {it.uom}</span></div>
-                <AnimatePresence>
-                  {on && sel && (
-                    <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ overflow: 'hidden' }} className="xp">
-                      <div className="desc">{it.description}</div>
-                      <div className="row" style={{ justifyContent: 'space-between' }}>
-                        <label className="disc" onClick={e => e.stopPropagation()}>Discount %
-                          <input type="number" min="0" max="100" step="0.5" value={cur.discount || 0} onChange={e => patch({ discount: Math.min(100, Math.max(0, Number(e.target.value) || 0)) })} />
-                        </label>
-                      </div>
-                      <div className="row" style={{ justifyContent: 'space-between' }}>
-                        <div className="qty" onClick={e => e.stopPropagation()}>
-                          <span className="muted" style={{ fontSize: 13, marginRight: 8 }}>No. of {it.unit}s</span>
-                          <button onClick={() => patch({ qty: Math.max(1, cur.qty - 1) })}>{'−'}</button><QtyInput value={cur.qty} onCommit={v => patch({ qty: v })} /><button onClick={() => patch({ qty: cur.qty + 1 })}>+</button>
-                        </div>
-                        <button className="btn danger sm" style={{ marginTop: 10 }} onClick={e => { e.stopPropagation(); setFac({ lines: fac.lines.filter(l => l.group !== SUB_GROUP) }) }}>Remove</button>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </motion.div>
-            )
-          })}
-        </div>
-      </div>}
-    </div>
-  )
-}
-
 function Catalogue({ items, fac, setFac }) {
   const qty = id => fac.lines.find(l => l.id === id)?.qty || 0
   const setQty = (it, n) => {
@@ -255,13 +189,43 @@ function Catalogue({ items, fac, setFac }) {
   const groups = useMemo(() => {
     const order = [...CORE_GROUPS]
     const map = {}
-    items.forEach(i => { (map[i.type + '|' + i.group] ||= { type: i.type, group: i.group, subs: {} }).subs[i.sub] ||= []; map[i.type + '|' + i.group].subs[i.sub].push(i) })
+    items.filter(i => !QRBLE.includes(i.sub)).forEach(i => { (map[i.type + '|' + i.group] ||= { type: i.type, group: i.group, subs: {} }).subs[i.sub] ||= []; map[i.type + '|' + i.group].subs[i.sub].push(i) })
     const arr = Object.values(map)
     const rank = g => (g.type === 'Software' ? 99 : order.includes(g.group) ? order.indexOf(g.group) : 50)
     return arr.sort((a, b) => rank(a) - rank(b))
   }, [items])
+  const qrble = items.filter(i => QRBLE.includes(i.sub))
+  const card = it => {
+    const n = qty(it.id)
+    return (
+      <motion.div layout key={it.id} className={'item ' + (n ? 'sel' : '')} whileTap={{ scale: 0.98 }} onClick={() => !n && setQty(it, 1)}>
+        <div className="nm"><span>{it.name}</span>{n > 0 && <motion.span className="tick" initial={{ scale: 0 }} animate={{ scale: 1 }}>{'✓'}</motion.span>}</div>
+        <div className="pr">
+          {discOf(it) > 0 ? <><s className="was">{inr(it.price)}</s> {inr(it.price * (1 - discOf(it) / 100))} <span className="off">{discOf(it)}% off</span></> : inr(it.price)}{it.uom && <span className="uom"> / {it.uom}</span>}
+        </div>
+        <AnimatePresence>
+          {n > 0 && (
+            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ overflow: 'hidden' }} className="xp">
+              {it.description && <div className="desc">{it.description}</div>}
+              <div className="row" style={{ justifyContent: 'space-between' }}>
+                <label className="disc" onClick={e => e.stopPropagation()}>Discount %
+                  <input type="number" min="0" max="100" step="0.5" value={discOf(it)} onChange={e => setDisc(it, e.target.value)} />
+                </label>
+              </div>
+              <div className="row" style={{ justifyContent: 'space-between' }}>
+                <div className="qty" onClick={e => e.stopPropagation()}>
+                  <button onClick={() => setQty(it, n - 1)}>{'−'}</button><QtyInput value={n} onCommit={v => setQty(it, v)} /><button onClick={() => setQty(it, n + 1)}>+</button>
+                </div>
+                <button className="btn danger sm" style={{ marginTop: 10 }} onClick={e => { e.stopPropagation(); setQty(it, 0) }}>Remove</button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
+    )
+  }
 
-  return groups.map(g => (
+  return <>{groups.map(g => (
     <motion.div key={g.type + g.group} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ duration: .45 }}>
       <div className="sec-h">
         <h3>{g.type === 'Software' ? 'Software' : g.group}</h3>
@@ -273,40 +237,45 @@ function Catalogue({ items, fac, setFac }) {
         <div key={sub} className={sub !== g.group && sub ? 'family' : ''}>
           {sub !== g.group && sub && <div className="sub-h"><span>{sub}</span><em>{list.length} {list.length === 1 ? 'option' : 'options'}</em></div>}
           <div className="items">
-            {list.map(it => {
-              const n = qty(it.id)
-              return (
-                <motion.div layout key={it.id} className={'item ' + (n ? 'sel' : '')} whileTap={{ scale: 0.98 }} onClick={() => !n && setQty(it, 1)}>
-                  <div className="nm"><span>{it.name}</span>{n > 0 && <motion.span className="tick" initial={{ scale: 0 }} animate={{ scale: 1 }}>{'✓'}</motion.span>}</div>
-                  <div className="pr">
-                    {discOf(it) > 0 ? <><s className="was">{inr(it.price)}</s> {inr(it.price * (1 - discOf(it) / 100))} <span className="off">{discOf(it)}% off</span></> : inr(it.price)}{it.uom && <span className="uom"> / {it.uom}</span>}
-                  </div>
-                  <AnimatePresence>
-                    {n > 0 && (
-                      <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} style={{ overflow: 'hidden' }} className="xp">
-                        {it.description && <div className="desc">{it.description}</div>}
-                        <div className="row" style={{ justifyContent: 'space-between' }}>
-                          <label className="disc" onClick={e => e.stopPropagation()}>Discount %
-                            <input type="number" min="0" max="100" step="0.5" value={discOf(it)} onChange={e => setDisc(it, e.target.value)} />
-                          </label>
-                        </div>
-                        <div className="row" style={{ justifyContent: 'space-between' }}>
-                          <div className="qty" onClick={e => e.stopPropagation()}>
-                            <button onClick={() => setQty(it, n - 1)}>{'−'}</button><QtyInput value={n} onCommit={v => setQty(it, v)} /><button onClick={() => setQty(it, n + 1)}>+</button>
-                          </div>
-                          <button className="btn danger sm" style={{ marginTop: 10 }} onClick={e => { e.stopPropagation(); setQty(it, 0) }}>Remove</button>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </motion.div>
-              )
-            })}
+            {list.map(card)}
           </div>
         </div>
       ))}
     </motion.div>
-  ))
+  ))}
+  {qrble.length > 0 && <QrBle items={qrble} qty={qty} card={card} setMany={setMany} />}
+  </>
+}
+
+// Dynamic QR & BLE subscription: Dynamic QR credential, and Bluetooth (BLE) credential which asks for the credential type
+function QrBle({ items, qty, card, setMany }) {
+  const ble = items.filter(i => i.sub === BLE_FAMILY)
+  const qr = items.filter(i => i.sub !== BLE_FAMILY)
+  const [open, setOpen] = useState(ble.some(i => qty(i.id) > 0))
+  const on = open || ble.some(i => qty(i.id) > 0)
+  return (
+    <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ duration: .45 }}>
+      <div className="sec-h"><h3>Dynamic QR &amp; BLE subscription</h3><span className="tag">Software</span></div>
+      <div className="family">
+        <div className="sub-h"><span>Credential</span><em>choose any</em></div>
+        <div className="items">
+          {ble.length > 0 && (
+            <motion.div layout className={'item ' + (on ? 'sel' : '')} whileTap={{ scale: 0.98 }} onClick={() => { if (on) { setMany(ble, false); setOpen(false) } else setOpen(true) }}>
+              <div className="nm"><span>Bluetooth (BLE) credential</span>{on && <motion.span className="tick" initial={{ scale: 0 }} animate={{ scale: 1 }}>{'✓'}</motion.span>}</div>
+              <div className="pr uom">{on ? 'Choose the credential type below' : 'Click to choose the credential type'}</div>
+            </motion.div>
+          )}
+          {qr.map(card)}
+        </div>
+      </div>
+      {on && ble.length > 0 && (
+        <motion.div className="family" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
+          <div className="sub-h"><span>Bluetooth credential type</span><em>{ble.length} types</em></div>
+          <div className="items">{ble.map(card)}</div>
+        </motion.div>
+      )}
+    </motion.div>
+  )
 }
 
 function SelectAll({ list, qty, setMany }) {
