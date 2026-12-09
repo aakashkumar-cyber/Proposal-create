@@ -190,3 +190,14 @@ h1, h2, h3 { letter-spacing: -.02em; }
 .sharemenu input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit}
 .sharesep{margin:12px 0 8px;font-size:12px;color:var(--muted,#6b7a90);text-align:center}
 @media (max-width:640px){.topactions{justify-content:flex-start}.sharemenu{right:auto;left:0}}
+
+/* IDCUBE hardware / recurring split */
+.revwrap{margin-top:4px}
+.rev{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff;overflow:hidden}
+.revhead{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto 18px;gap:10px;align-items:center;width:100%;padding:10px 12px;cursor:pointer;font-weight:700}
+.revhead:hover,.revhead.on{background:#fff6ea}
+.revhead i{font-style:normal;color:var(--muted,#6b7a90)}
+.revbody{padding:0 12px 10px}
+.revgroup{display:flex;justify-content:space-between;font-weight:800;font-size:13px;margin-top:8px;color:var(--navy)}
+.revline{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.revline em{font-style:normal;color:var(--muted,#6b7a90)}

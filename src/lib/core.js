@@ -45,7 +45,13 @@ export const defaultSubscriptions = () => [
   { id: 'sub-credential', type: 'Software', group: SUB_GROUP, sub: SUB_GROUP, name: 'Dynamic QR & BLE credential - per mobile credential (lifetime, one time)', short: 'Per mobile credential', unit: 'mobile credential', period: 'lifetime, one time', price: 150, discount: 0, description: 'One-time charge for each mobile credential issued. Valid for the lifetime of the credential.' },
   { id: 'sub-reader', type: 'Software', group: SUB_GROUP, sub: SUB_GROUP, name: 'Dynamic QR & BLE credential - reader based (per reader, per year)', short: 'Per reader', unit: 'reader', period: 'per year', price: 1000, discount: 0, description: 'Billed per reader, regardless of the number of users. Renews yearly.' },
 ]
-export const defaultCatalogue = () => ({ version: CATALOGUE_VERSION, termsVersion: TERMS_VERSION, items: defaultItems, subscriptions: defaultSubscriptions(), terms: DEFAULT_TERMS, gst: 18 })
+// The credentials themselves; the billing model above is offered only once one of them is selected
+export const CRED_GROUP = 'Credential'
+export const defaultCredentials = () => [
+  { id: 'cred-qr', type: 'Software', group: CRED_GROUP, sub: CRED_GROUP, name: 'Dynamic QR credential', price: 0, discount: 0, description: 'Time-based dynamic QR code on the user phone, read at the reader.' },
+  { id: 'cred-ble', type: 'Software', group: CRED_GROUP, sub: CRED_GROUP, name: 'Bluetooth (BLE) credential', price: 0, discount: 0, description: 'Mobile credential that opens doors over Bluetooth Low Energy.' },
+]
+export const defaultCatalogue = () => ({ version: CATALOGUE_VERSION, termsVersion: TERMS_VERSION, items: defaultItems, credentials: defaultCredentials(), subscriptions: defaultSubscriptions(), terms: DEFAULT_TERMS, gst: 18 })
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4)
 

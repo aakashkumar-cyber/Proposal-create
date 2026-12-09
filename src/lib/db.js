@@ -5,7 +5,7 @@ import { CATALOGUE_VERSION, TERMS_VERSION, defaultCatalogue, ls } from './core'
 // A stored catalogue from an older structure is replaced by the built-in list (terms/GST are kept).
 const current = c => {
   const d = defaultCatalogue()
-  if (c && c.version === CATALOGUE_VERSION) return { ...c, subscriptions: c.subscriptions?.length ? c.subscriptions : d.subscriptions, ...(c.termsVersion === TERMS_VERSION ? {} : { terms: d.terms, termsVersion: TERMS_VERSION }) }
+  if (c && c.version === CATALOGUE_VERSION) return { ...c, subscriptions: c.subscriptions?.length ? c.subscriptions : d.subscriptions, credentials: c.credentials?.length ? c.credentials : d.credentials, ...(c.termsVersion === TERMS_VERSION ? {} : { terms: d.terms, termsVersion: TERMS_VERSION }) }
   return c ? { ...d, terms: d.terms, gst: c.gst ?? d.gst } : d
 }
 export async function getCatalogue() {

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { fireConfetti } from '../components/fx'
 import { motion } from 'framer-motion'
+import Revenue from '../components/Revenue'
 import { DocActions, DocTabs, Page, useToast } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { deleteQuote, getQuote, listQuotes } from '../lib/db'
@@ -60,6 +61,7 @@ export function QuoteView() {
           <button className="btn danger sm" onClick={async () => { if (confirm('Delete this proposal?')) { await deleteQuote(q.id); track('deleted', user, { ref: q.ref, party: q.party }); nav('/quotes') } }}>Delete</button>
         </div>
       </div>
+      <Revenue q={q} />
       <DocTabs q={q} type={type} setType={setType} link={link} toast={toast} />
       {node}
     </Page>

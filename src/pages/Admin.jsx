@@ -91,6 +91,13 @@ export default function Admin() {
               </tbody>
             </table>
           </div>
+          <h3 style={{ margin: '24px 0 4px' }}>Dynamic QR &amp; BLE credentials</h3>
+          <p className="muted" style={{ margin: '0 0 10px', fontSize: 13 }}>Shown with the subscription. The billing models below are offered once a credential is selected.</p>
+          <div style={{ overflowX: 'auto' }}><table className="tbl">
+            <thead><tr><th>Credential</th><th className="r">Price</th></tr></thead>
+            <tbody>{(cat.credentials || []).map(i => (
+              <tr key={i.id}><td>{i.name}</td><td className="r"><input type="number" style={{ width: 100, padding: 6, border: '1px solid var(--line)', borderRadius: 8, textAlign: 'right' }} value={i.price} onChange={e => setCat({ ...cat, credentials: cat.credentials.map(x => (x.id === i.id ? { ...x, price: +e.target.value } : x)) })} /></td></tr>))}</tbody>
+          </table></div>
           <h3 style={{ margin: '24px 0 4px' }}>Dynamic QR &amp; BLE subscription prices</h3>
           <p className="muted" style={{ margin: '0 0 10px', fontSize: 13 }}>Sales people choose one of these per facility. Click Save changes to apply.</p>
           <div style={{ overflowX: 'auto' }}><table className="tbl">

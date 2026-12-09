@@ -4,10 +4,11 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Page, AnimatedNumber, Paper } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { getCatalogue, getQuote, saveQuote } from '../lib/db'
-import { CORE_GROUPS, SUB_GROUP, inr, lineFromItem, newFacility, totals, uid } from '../lib/core'
+import { CORE_GROUPS, CRED_GROUP, SUB_GROUP, inr, lineFromItem, newFacility, totals, uid } from '../lib/core'
 import { docModel } from '../lib/docs'
 import { track } from '../lib/track'
 import Ring from '../components/Ring'
+import Revenue from '../components/Revenue'
 import { fireConfetti } from '../components/fx'
 
 const STEPS = ['Details', 'Build solution', 'Review & save']
@@ -93,7 +94,7 @@ export default function Builder() {
                   </div>
                 )}
                 <Catalogue items={cat.items.filter(i => !i.hidden || fac.lines.some(l => l.id === i.id))} fac={fac} setFac={setFac} />
-                <Subscription items={cat.subscriptions} fac={fac} setFac={setFac} />
+                <Subscription creds={cat.credentials} items={cat.subscriptions} fac={fac} setFac={setFac} />
               </div>
               <Side fac={fac} q={q} T={T} />
             </div>
@@ -165,20 +166,42 @@ function Side({ fac, q, T }) {
       <div className="muted" style={{ fontSize: 13 }}>{q.mode === 'multi' ? fac.name + ' sub-total' : 'Sub-total'}</div>
       <div className="sidetot"><AnimatedNumber value={f?.subtotal || 0} /></div>
       {q.mode === 'multi' && <div className="muted" style={{ fontSize: 13, marginTop: 6 }}>All facilities: <b>{inr(T.subtotal)}</b></div>}
+      <Revenue q={q} />
     </div>
   )
 }
 
 // Dynamic QR & BLE credential subscription: one model per facility
-function Subscription({ items, fac, setFac }) {
+function Subscription({ creds, items, fac, setFac }) {
   const cur = fac.lines.find(l => l.group === SUB_GROUP)
+  const hasCred = fac.lines.some(l => l.group === CRED_GROUP)
+  const toggleCred = it => {
+    const on = fac.lines.some(l => l.id === it.id)
+    let lines = on ? fac.lines.filter(l => l.id !== it.id) : [...fac.lines, lineFromItem(it, 1)]
+    if (!lines.some(l => l.group === CRED_GROUP)) lines = lines.filter(l => l.group !== SUB_GROUP)
+    setFac({ lines })
+  }
   const pick = it => setFac({ lines: [...fac.lines.filter(l => l.group !== SUB_GROUP), { ...lineFromItem(it, cur?.qty || 1), discount: it.discount || 0 }] })
   const patch = p => setFac({ lines: fac.lines.map(l => (l.group === SUB_GROUP ? { ...l, ...p } : l)) })
   const sel = items.find(i => i.id === cur?.id)
   return (
     <div>
-      <div className="sec-h"><h3>Dynamic QR &amp; BLE subscription</h3><span className="tag">Software</span><span className="muted" style={{ fontSize: 13 }}>optional - choose one billing model</span></div>
+      <div className="sec-h"><h3>Dynamic QR &amp; BLE subscription</h3><span className="tag">Software</span><span className="muted" style={{ fontSize: 13 }}>optional - choose the credential(s), then a billing model</span></div>
       <div className="family">
+        <div className="sub-h"><span>Credential</span><em>choose any</em></div>
+        <div className="items">
+          {creds.map(it => {
+            const on = fac.lines.some(l => l.id === it.id)
+            return (
+              <motion.div layout key={it.id} className={'item ' + (on ? 'sel' : '')} whileTap={{ scale: 0.98 }} onClick={() => toggleCred(it)}>
+                <div className="nm"><span>{it.name}</span>{on && <motion.span className="tick" initial={{ scale: 0 }} animate={{ scale: 1 }}>{'✓'}</motion.span>}</div>
+                {on && it.description && <div className="desc" style={{ marginTop: 6 }}>{it.description}</div>}
+              </motion.div>
+            )
+          })}
+        </div>
+      </div>
+      {hasCred && <div className="family">
         <div className="sub-h"><span>Billing model</span><em>choose 1 of {items.length}</em></div>
         <div className="items">
           {items.map(it => {
@@ -210,7 +233,7 @@ function Subscription({ items, fac, setFac }) {
             )
           })}
         </div>
-      </div>
+      </div>}
     </div>
   )
 }
