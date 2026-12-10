@@ -221,7 +221,10 @@ h1, h2, h3 { letter-spacing: -.02em; }
 .resumed > span { flex: 1 1 240px; }
 .resumed.err { background: #fff0ee; border-color: #f5c2bb; color: #a12a1b; }
 
-/* tap / click ripple */
-.tapfx { position: fixed; z-index: 90; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 3px solid var(--orange, #f7992a); pointer-events: none; animation: tapfx .7s ease-out forwards; }
-.tapfx::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; background: radial-gradient(circle, rgba(247,153,42,.45), transparent 70%); }
-@keyframes tapfx { to { transform: scale(7); opacity: 0; } }
+/* tap / click effect: rings and sparks, above everything */
+.tapbox { position: fixed; z-index: 2147483000; width: 0; height: 0; pointer-events: none; }
+.tapbox .ring { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 3px solid #f7992a; box-shadow: 0 0 12px rgba(247,153,42,.7); animation: tapring .7s ease-out forwards; }
+.tapbox .ring.r2 { border-color: #00a896; box-shadow: 0 0 12px rgba(0,168,150,.6); animation-delay: .1s; opacity: 0; animation-fill-mode: forwards; }
+.tapbox .spark { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; animation: tapspark .7s ease-out forwards; }
+@keyframes tapring { from { transform: scale(.4); opacity: 1; } to { transform: scale(6); opacity: 0; } }
+@keyframes tapspark { from { transform: translate(0,0) scale(1); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
