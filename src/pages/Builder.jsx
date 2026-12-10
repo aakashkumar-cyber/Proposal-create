@@ -64,7 +64,7 @@ export default function Builder() {
   const set = patch => setQ(p => ({ ...p, ...patch }))
   const fac = q.facilities[Math.min(fi, q.facilities.length - 1)]
   const setFac = patch => set({ facilities: q.facilities.map(f => (f.id === fac.id ? { ...f, ...patch } : f)) })
-  const partyLabel = user.org === 'idcube' ? 'System Integrator (SI) name' : 'Customer name'
+  const partyLabel = 'Customer / SI name'
   const T = totals(q)
   const canNext = step === 0 ? q.party.trim() && q.facilities.every(f => f.name.trim()) : true
 

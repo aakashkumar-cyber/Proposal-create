@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { inr, lineNet } from '../lib/core'
-import { useAuth } from '../lib/auth'
 
 const merge = lines => Object.values(lines.reduce((m, l) => { (m[l.id] ||= { ...l, qty: 0, amt: 0 }); m[l.id].qty += l.qty; m[l.id].amt += lineNet(l); return m }, {}))
 const sum = a => a.reduce((s, l) => s + l.amt, 0)
@@ -20,16 +19,14 @@ function Row({ open, setOpen, k, label, total, children }) {
 
 // IDCUBE-only split of a proposal into one-time Hardware and Recurring (software / subscription) amounts, before GST.
 export default function Revenue({ q }) {
-  const { user } = useAuth()
   const [open, setOpen] = useState('')
-  if (user.org !== 'idcube') return null
   const all = q.facilities.flatMap(f => f.lines.filter(l => l.qty > 0))
   const hw = merge(all.filter(l => l.type === 'Hardware'))
   const rec = merge(all.filter(l => l.type !== 'Hardware'))
   const groups = [...new Set(hw.map(l => l.group))]
   return (
     <div className="revwrap noprint">
-      <div className="muted" style={{ fontSize: 12, fontWeight: 700, letterSpacing: .4, textTransform: 'uppercase', margin: '14px 0 6px' }}>IDCUBE view · before GST</div>
+      <div className="muted" style={{ fontSize: 12, fontWeight: 700, letterSpacing: .4, textTransform: 'uppercase', margin: '14px 0 6px' }}>Hardware and recurring · before GST</div>
       <Row open={open} setOpen={setOpen} k="hw" label="Hardware" total={sum(hw)}>
         {groups.map(g => (
           <div key={g}>
