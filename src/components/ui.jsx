@@ -16,11 +16,14 @@ export function AnimatedNumber({ value }) {
   return <>{inr(Math.round(v))}</>
 }
 
-export const Page = ({ children }) => (
+export const Page = ({ children }) => {
+  useEffect(() => { window.scrollTo(0, 0) }, []) // every new window starts at the very top
+  return (
   <motion.div className="page" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.35 }}>
     {children}
   </motion.div>
-)
+  )
+}
 
 export function useToast() {
   const [t, setT] = useState('')

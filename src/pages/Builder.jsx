@@ -52,6 +52,7 @@ export default function Builder() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id])
 
+  useEffect(() => { window.scrollTo(0, 0) }, [step]) // each step starts at the top
   // autosave the work in progress after every change, so a crash or lost connection never loses it
   useEffect(() => {
     if (!q || saving) return
@@ -71,6 +72,7 @@ export default function Builder() {
   async function save() {
     setSaving(true)
     const clean = { ...q, updatedAt: Date.now(), facilities: q.facilities.map(f => ({ ...f, lines: f.lines.filter(l => l.qty > 0) })) }
+    if (!user.isMaster && !id) clean.terms = [...cat.terms]
     try { await saveQuote(clean) } catch (e) {
       setSaving(false); setSaveErr('Could not save - check your connection. Your work is kept on this device, try again.'); return
     }
@@ -143,13 +145,18 @@ export default function Builder() {
                   </div>
                   <div className="card" style={{ marginTop: 16 }}>
                     <h3 style={{ marginBottom: 10 }}>Terms &amp; conditions</h3>
-                    {q.terms.map((t, i) => (
-                      <div className="termrow" key={i}>
-                        <textarea value={t} onChange={e => set({ terms: q.terms.map((x, j) => (j === i ? e.target.value : x)) })} />
-                        <button className="btn danger sm" onClick={() => set({ terms: q.terms.filter((_, j) => j !== i) })}>{'✕'}</button>
-                      </div>
-                    ))}
-                    <button className="btn ghost sm" onClick={() => set({ terms: [...q.terms, ''] })}>+ Add term</button>
+                    {user.isMaster ? <>
+                      {q.terms.map((t, i) => (
+                        <div className="termrow" key={i}>
+                          <textarea value={t} onChange={e => set({ terms: q.terms.map((x, j) => (j === i ? e.target.value : x)) })} />
+                          <button className="btn danger sm" onClick={() => set({ terms: q.terms.filter((_, j) => j !== i) })}>{'✕'}</button>
+                        </div>
+                      ))}
+                      <button className="btn ghost sm" onClick={() => set({ terms: [...q.terms, ''] })}>+ Add term</button>
+                    </> : <>
+                      <p className="muted" style={{ marginTop: 0, fontSize: 13 }}>These terms are fixed and can only be changed by the owner.</p>
+                      <ol className="terms">{q.terms.map((t, i) => <li key={i}>{t}</li>)}</ol>
+                    </>}
                   </div>
                 </div>
               </div>
