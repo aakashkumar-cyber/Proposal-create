@@ -143,6 +143,7 @@ export default function Builder() {
                     <div className="sidetot"><AnimatedNumber value={T.total} /></div>
                     <div className="muted" style={{ fontSize: 13 }}>incl. GST</div>
                   </div>
+                  <div className="card" style={{ marginTop: 16 }}><Revenue q={q} /></div>
                   <div className="card" style={{ marginTop: 16 }}>
                     <h3 style={{ marginBottom: 10 }}>Terms &amp; conditions</h3>
                     {user.isMaster ? <>
