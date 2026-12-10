@@ -10,6 +10,7 @@ import { QuoteList, QuoteView } from './pages/Quotes'
 import Share from './pages/Share'
 import Admin from './pages/Admin'
 import Team from './pages/Team'
+import ScrollTop from './components/ScrollTop'
 
 function Shell() {
   const { user, logout, live } = useAuth()
@@ -17,6 +18,7 @@ function Shell() {
   return (
     <>
       {!live && <div className="banner noprint">Demo mode: data is stored only in this browser. Add Firebase keys to go live.</div>}
+      <ScrollTop />
       <div className="top noprint">
         <Logo height={38} tagline />
         <nav className="nav">

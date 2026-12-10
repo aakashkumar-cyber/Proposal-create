@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Page, AnimatedNumber, Paper } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { getCatalogue, getQuote, saveQuote } from '../lib/db'
-import { CORE_GROUPS, defaultSubscriptions, inr, lineFromItem, newFacility, totals, uid } from '../lib/core'
+import { CORE_GROUPS, defaultSubscriptions, inr, lineFromItem, ls, newFacility, totals, uid } from '../lib/core'
 import { docModel } from '../lib/docs'
 import { track } from '../lib/track'
 import Ring from '../components/Ring'
@@ -25,12 +25,19 @@ export default function Builder() {
   const [step, setStep] = useState(0)
   const [fi, setFi] = useState(0)
   const [saving, setSaving] = useState(false)
+  const [resumed, setResumed] = useState(false)
+  const [saveErr, setSaveErr] = useState('')
+  const dk = 'draft:' + user.email + ':' + (id || 'new') // unsaved work, kept on this device
 
   useEffect(() => {
     (async () => {
       const c = await getCatalogue()
       setCat(c)
-      if (id) { const ex = await getQuote(id); setQ(ex); setStep(1) }
+      const dr = ls.get(dk, null)
+      if (id) {
+        const ex = await getQuote(id)
+        if (dr?.q && dr.at > (ex.updatedAt || 0)) { setQ(dr.q); setStep(dr.step ?? 1); setFi(dr.fi || 0); setResumed(true) } else { setQ(ex); setStep(1) }
+      } else if (dr?.q) { setQ(dr.q); setStep(dr.step || 0); setFi(dr.fi || 0); setResumed(true) }
       else {
         const mode = state?.mode || 'single'
         const d = new Date()
@@ -45,6 +52,14 @@ export default function Builder() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id])
 
+  // autosave the work in progress after every change, so a crash or lost connection never loses it
+  useEffect(() => {
+    if (!q || saving) return
+    if (!id && !q.party.trim() && !q.facilities.some(f => f.lines.length)) return
+    ls.set(dk, { q, step, fi, at: Date.now() })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, step, fi])
+
   if (!q || !cat) return <Page><p className="muted">Loading...</p></Page>
   const set = patch => setQ(p => ({ ...p, ...patch }))
   const fac = q.facilities[Math.min(fi, q.facilities.length - 1)]
@@ -56,7 +71,10 @@ export default function Builder() {
   async function save() {
     setSaving(true)
     const clean = { ...q, updatedAt: Date.now(), facilities: q.facilities.map(f => ({ ...f, lines: f.lines.filter(l => l.qty > 0) })) }
-    await saveQuote(clean)
+    try { await saveQuote(clean) } catch (e) {
+      setSaving(false); setSaveErr('Could not save - check your connection. Your work is kept on this device, try again.'); return
+    }
+    ls.del(dk)
     if (!id) track('created', user, { ref: clean.ref, party: clean.party, detail: clean.mode === 'multi' ? 'Multi-facility' : 'Single facility' })
     nav('/quote/' + clean.id, { state: { fresh: true } })
   }
@@ -68,6 +86,14 @@ export default function Builder() {
           <div key={s} className={'step ' + (i === step ? 'on' : i < step ? 'done' : '')}><b>{i < step ? '✓' : i + 1}</b>{s}</div>
         ))}
       </div>
+      {resumed && (
+        <div className="resumed noprint">
+          <span>{'↺'} Welcome back - we restored your unsaved proposal{q.party ? ' for ' + q.party : ''}.</span>
+          <button className="btn ghost sm" onClick={() => setResumed(false)}>OK</button>
+          {!id && <button className="btn danger sm" onClick={() => { ls.del(dk); location.hash = '#/'; location.reload() }}>Discard and start over</button>}
+        </div>
+      )}
+      {saveErr && <div className="resumed err noprint"><span>{saveErr}</span><button className="btn ghost sm" onClick={() => setSaveErr('')}>OK</button></div>}
       <AnimatePresence mode="wait">
         <motion.div key={step} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.25 }}>
           {step === 0 && (

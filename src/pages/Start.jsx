@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Page } from '../components/ui'
 import Tilt from '../components/Tilt'
 import { useAuth } from '../lib/auth'
+import { ls } from '../lib/core'
 
 const Building = () => (
   <svg className="ico" viewBox="0 0 90 90" fill="none">
@@ -25,12 +26,21 @@ const Campus = () => (
 export default function Start() {
   const nav = useNavigate()
   const { user } = useAuth()
-  const go = mode => nav('/build', { state: { mode } })
+  const dk = 'draft:' + user.email + ':new'
+  const draft = ls.get(dk, null)
+  const go = mode => { ls.del(dk); nav('/build', { state: { mode } }) }
   return (
     <Page>
       <div className="start">
         <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>Hi {user.name.split(' ')[0]}, where will the solution be installed?</motion.h1>
         <p className="muted">Choose the location type to start building a cloud access control solution.</p>
+        {draft?.q && (
+          <div className="resumed">
+            <span>{'↺'} You have an unsaved proposal{draft.q.party ? ' for ' + draft.q.party : ''}.</span>
+            <button className="btn go sm" onClick={() => nav('/build')}>Resume</button>
+            <button className="btn danger sm" onClick={() => { ls.del(dk); nav('/', { replace: true }); location.reload() }}>Discard</button>
+          </div>
+        )}
         <div className="choices">
           <Tilt className="choice" onClick={() => go('single')} whileHover={{ scale: 1.03 }} whileTap={{ scale: .97 }} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .1 }}>
             <Building />
