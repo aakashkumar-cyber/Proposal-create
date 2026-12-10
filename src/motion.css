@@ -81,9 +81,7 @@ h1, h2, h3 { letter-spacing: -.02em; }
 .qcard { transition: transform .25s cubic-bezier(.3, 1.5, .5, 1), box-shadow .25s; }
 .qcard:hover { box-shadow: var(--sh2); }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
-}
+/* animations stay on for phones (many have "reduce motion" / battery saver switched on and would lose all the graphics) */
 @media (max-width: 860px) {
   .scene { width: 300px; height: 300px; right: -70px; bottom: -60px; transform: scale(.7); }
 }
@@ -116,7 +114,7 @@ h1, h2, h3 { letter-spacing: -.02em; }
   .foot .btn { white-space: nowrap; padding: 10px 14px; }
 }
 @media (max-width: 640px) {
-  .scene { display: none; }
+  .scene { display: grid; width: 380px; height: 380px; right: -175px; bottom: -165px; transform: scale(.62); transform-origin: center; opacity: .8; }
   .hero h1 { font-size: 30px; margin-top: 18px; }
   .hero p { font-size: 15px; max-width: none; }
   .loginform { padding: 18px 14px 28px; }
