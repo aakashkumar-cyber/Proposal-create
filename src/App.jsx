@@ -11,7 +11,6 @@ import Share from './pages/Share'
 import Admin from './pages/Admin'
 import Team from './pages/Team'
 import ScrollTop from './components/ScrollTop'
-import TapFx from './components/TapFx'
 
 function Shell() {
   const { user, logout, live } = useAuth()
@@ -61,7 +60,6 @@ export default function App() {
     <HashRouter>
       <div className="aurora"><i /><i /><i /></div>
       <Network />
-      <TapFx />
       <AuthProvider>
         <Routes>
           <Route path="/s/:token" element={<Share />} />

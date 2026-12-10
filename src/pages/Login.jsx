@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import Network from '../components/Network'
 import HeroScene from '../components/HeroScene'
+import TapFx from '../components/TapFx'
 import Logo from '../components/Logo'
 import { useAuth } from '../lib/auth'
 
@@ -26,6 +27,7 @@ export default function Login() {
       <div className="hero">
         <Network dark absolute />
         <HeroScene />
+        <TapFx />
         <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }}>
           <Logo height={70} dark />
           <h1>Build a cloud access control <Rotator /> in minutes.</h1>
