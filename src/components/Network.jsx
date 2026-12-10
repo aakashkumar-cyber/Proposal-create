@@ -25,6 +25,13 @@ export default function Network({ dark = false, absolute = false, density = 0.00
     }
     const move = e => { const r = c.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top }
     const leave = () => { mouse.x = mouse.y = -999 }
+    let clearT = 0
+    // a tap/click scatters the nodes and sends pulse rings from that point (the touch equivalent of the cursor effect)
+    const tap = e => {
+      const r = c.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top
+      for (let i = 0; i < 3; i++) pulses.push({ x: mouse.x, y: mouse.y, r: 4 + i * 10, a: .8 - i * .15 })
+      clearTimeout(clearT); if (e.pointerType !== 'mouse') clearT = setTimeout(leave, 900)
+    }
 
     const frame = t => {
       raf = requestAnimationFrame(frame)
@@ -55,7 +62,7 @@ export default function Network({ dark = false, absolute = false, density = 0.00
         ctx.fillStyle = `rgba(${md < 120 ? col.hot : col.dot},${dark ? .85 : .55})`
         ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, 6.283); ctx.fill()
       }
-      if (Math.random() < .015 && pulses.length < 4) {
+      if (Math.random() < .015 && pulses.length < 12) {
         const n = nodes[(Math.random() * nodes.length) | 0]
         pulses.push({ x: n.x, y: n.y, r: 4, a: .7 })
       }
@@ -70,11 +77,13 @@ export default function Network({ dark = false, absolute = false, density = 0.00
     if (reduce) { frame(100); cancelAnimationFrame(raf) } else raf = requestAnimationFrame(frame)
     window.addEventListener('resize', size)
     window.addEventListener('pointermove', move)
+    window.addEventListener('pointerdown', tap)
     document.addEventListener('pointerleave', leave)
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', size)
       window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerdown', tap); clearTimeout(clearT)
       document.removeEventListener('pointerleave', leave)
     }
   }, [dark, absolute, density])

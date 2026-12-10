@@ -213,9 +213,15 @@ h1, h2, h3 { letter-spacing: -.02em; }
 .item .pr { margin-top: 4px; font-size: 14px; }
 
 /* back-to-top button (sits above the bottom bar) */
-.totop { position: fixed; right: 16px; bottom: 90px; z-index: 40; width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--navy, #0b1b3a); color: #fff; font-size: 22px; font-weight: 800; box-shadow: 0 8px 24px rgba(11, 27, 58, .35); cursor: pointer; display: grid; place-items: center; }
+.totopwrap { position: fixed; right: 16px; bottom: 90px; z-index: 40; display: flex; flex-direction: column; gap: 10px; }
+.totop { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--navy, #0b1b3a); color: #fff; font-size: 22px; font-weight: 800; box-shadow: 0 8px 24px rgba(11, 27, 58, .35); cursor: pointer; display: grid; place-items: center; }
 .totop:hover { background: var(--orange, #f7992a); }
 /* resumed-draft notice */
 .resumed { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 auto 14px; max-width: 760px; padding: 10px 14px; border-radius: 14px; background: #e6f7f4; border: 1px solid #b7e6e0; color: #0b5d54; font-weight: 600; font-size: 14px; }
 .resumed > span { flex: 1 1 240px; }
 .resumed.err { background: #fff0ee; border-color: #f5c2bb; color: #a12a1b; }
+
+/* tap / click ripple */
+.tapfx { position: fixed; z-index: 90; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 3px solid var(--orange, #f7992a); pointer-events: none; animation: tapfx .7s ease-out forwards; }
+.tapfx::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; background: radial-gradient(circle, rgba(247,153,42,.45), transparent 70%); }
+@keyframes tapfx { to { transform: scale(7); opacity: 0; } }

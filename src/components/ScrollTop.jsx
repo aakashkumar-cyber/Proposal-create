@@ -1,20 +1,23 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 
-// Floating "back to top" button, shown once the page has been scrolled down
+// Floating jump buttons: up when you have scrolled down, down when there is more below
 export default function ScrollTop() {
-  const [show, setShow] = useState(false)
+  const [up, setUp] = useState(false)
+  const [down, setDown] = useState(false)
   useEffect(() => {
-    const f = () => setShow(window.scrollY > 500)
-    f(); window.addEventListener('scroll', f, { passive: true })
-    return () => window.removeEventListener('scroll', f)
+    const f = () => {
+      const y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight
+      setUp(y > 300); setDown(max > 500 && y < max - 300)
+    }
+    f(); window.addEventListener('scroll', f, { passive: true }); window.addEventListener('resize', f)
+    const t = setInterval(f, 800) // page height changes as items are added
+    return () => { window.removeEventListener('scroll', f); window.removeEventListener('resize', f); clearInterval(t) }
   }, [])
-  return (
-    <AnimatePresence>
-      {show && (
-        <motion.button className="totop noprint" aria-label="Scroll to top" title="Back to top" initial={{ opacity: 0, scale: .6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .6 }} whileTap={{ scale: .9 }}
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>{'↑'}</motion.button>
-      )}
-    </AnimatePresence>
+  const go = top => window.scrollTo({ top: top ? 0 : document.documentElement.scrollHeight, behavior: 'smooth' })
+  const btn = (show, top) => show && (
+    <motion.button key={top ? 'u' : 'd'} className="totop" aria-label={top ? 'Scroll to top' : 'Scroll to bottom'} title={top ? 'Go to top' : 'Go to bottom'}
+      initial={{ opacity: 0, scale: .6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .6 }} whileTap={{ scale: .9 }} onClick={() => go(top)}>{top ? '↑' : '↓'}</motion.button>
   )
+  return <div className="totopwrap noprint"><AnimatePresence>{btn(up, true)}{btn(down, false)}</AnimatePresence></div>
 }
