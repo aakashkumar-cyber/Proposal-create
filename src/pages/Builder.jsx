@@ -364,7 +364,7 @@ function QtyInput({ value, onCommit }) {
   const [text, setText] = useState(String(value))
   useEffect(() => { setText(String(value)) }, [value]) // follow the + / - buttons
   const change = e => {
-    const t = e.target.value.replace(/\D/g, '').slice(0, 4)
+    const t = e.target.value.replace(/\D/g, '').slice(0, 9)
     setText(t)
     const v = parseInt(t, 10)
     if (v >= 1) onCommit(v)

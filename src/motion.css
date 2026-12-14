@@ -156,7 +156,7 @@ h1, h2, h3 { letter-spacing: -.02em; }
 .disc input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(247, 153, 42, .2); }
 
 /* typeable quantity */
-.qty .qin { width: 56px; height: 32px; border: 0; background: transparent; text-align: center; font: 800 16px var(--display); color: var(--navy); outline: none; border-radius: 8px; padding: 0; }
+.qty .qin { width: 88px; height: 32px; border: 0; background: transparent; text-align: center; font: 800 16px var(--display); color: var(--navy); outline: none; border-radius: 8px; padding: 0; }
 .qty .qin:focus { background: #fff3e0; box-shadow: 0 0 0 2px var(--orange); }
 .qty { align-items: center; }
 
